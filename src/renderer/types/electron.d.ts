@@ -76,6 +76,8 @@ export interface ElectronAPI {
   onShowApp(callback: () => void): () => void;
   onCloseApp(callback: () => void): () => void;
   onToggleDock(callback: () => void): () => void;
+  setSearchHotkey(enabled: boolean): Promise<void>;
+  onSearchToggle(callback: () => void): () => void;
   showUninstall(): Promise<void>;
   getScreenshotsDir(): Promise<string>;
   getWallpaperColors(): Promise<WallpaperPalette>;

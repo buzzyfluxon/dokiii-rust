@@ -334,12 +334,8 @@ export const Halo: React.FC = () => {
       );
     }
 
-    return (
-      <div className="halo-compact-text">
-        <span className="halo-compact-title">DOKIII Halo</span>
-        <span className="halo-compact-subtitle">Active Desktop</span>
-      </div>
-    );
+    // Idle: nothing to say, so the pill stays a tiny capsule with just the logo.
+    return null;
   };
 
   const renderExpandedContent = () => {

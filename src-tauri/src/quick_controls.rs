@@ -63,7 +63,7 @@ impl Default for QuickState {
 }
 
 #[cfg(windows)]
-fn powershell(script: &str) -> Option<String> {
+pub(crate) fn powershell(script: &str) -> Option<String> {
     let output = Command::new("powershell")
         .args([
             "-NoLogo",

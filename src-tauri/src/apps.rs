@@ -98,6 +98,31 @@ pub fn icon_for(path: &str) -> Option<String> {
     icon::file_icon_data_url(path, 128)
 }
 
+#[cfg(windows)]
+fn store_apps() -> Vec<(String, String, String)> {
+    let script = "Get-StartApps | ForEach-Object { $_.Name + '|' + $_.AppID }";
+    let output = match crate::quick_controls::powershell(script) {
+        Some(output) => output,
+        None => return Vec::new(),
+    };
+    output
+        .lines()
+        .filter_map(|line| {
+            let (name, id) = line.trim().split_once('|')?;
+            if name.is_empty() || !id.contains('!') {
+                return None;
+            }
+            let target = format!("shell:AppsFolder\\{}", id);
+            Some((name.to_string(), target.clone(), target))
+        })
+        .collect()
+}
+
+#[cfg(not(windows))]
+fn store_apps() -> Vec<(String, String, String)> {
+    Vec::new()
+}
+
 fn collect_apps() -> Vec<(String, String, String)> {
     let mut roots: Vec<PathBuf> = vec![shellpaths::start_menu_common()];
     if let Some(appdata) = std::env::var_os("APPDATA") {
@@ -122,6 +147,12 @@ fn collect_apps() -> Vec<(String, String, String)> {
             unique.push(item);
         }
     }
+    for store in store_apps() {
+        let known = unique.iter().any(|u| u.0.eq_ignore_ascii_case(&store.0));
+        if !known {
+            unique.push(store);
+        }
+    }
     unique.retain(|item| !excluded(&item.0));
     unique.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
     unique
@@ -130,7 +161,7 @@ fn collect_apps() -> Vec<(String, String, String)> {
 #[tauri::command]
 pub async fn get_installed_apps() -> Vec<AppInfo> {
     tauri::async_runtime::spawn_blocking(|| {
-        let unique = collect_apps();
+        let unique = cached_apps();
 
         unique
             .into_iter()
@@ -175,6 +206,7 @@ fn cached_apps() -> Vec<(String, String, String)> {
 pub async fn search_apps(query: String) -> Vec<AppInfo> {
     let needle = query.trim().to_lowercase();
     if needle.is_empty() {
+        let _ = tauri::async_runtime::spawn_blocking(cached_apps).await;
         return Vec::new();
     }
     tauri::async_runtime::spawn_blocking(move || {

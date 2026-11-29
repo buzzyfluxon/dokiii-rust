@@ -2,11 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useWidgetStore } from '../store/widgetStore';
 import { useConfigStore } from '../store/configStore';
 import { useLiquidGlassStore } from '../store/liquidGlassStore';
+import { useMediaStore } from '../store/mediaStore';
 import { usePopover } from '../App';
 import WidgetWrapper from './WidgetWrapper';
 import { useDragReorder } from '../hooks/useDragReorder';
 import { WidgetId, WIDGET_IDS, DockAppItem } from '../../shared/constants';
-import { IconPlus, IconTrash, IconPlay } from './Icons';
+import { IconTrash, IconPlay } from './Icons';
 import dokiiiLogo from '../assets/dokiii-logo.png';
 import StorageWidget from '../widgets/StorageWidget';
 import CurrencyWidget from '../widgets/CurrencyWidget';
@@ -24,7 +25,7 @@ import DownloadsWidget from '../widgets/DownloadsWidget';
 import RecentScreenshotsWidget from '../widgets/RecentScreenshotsWidget';
 import ScreenshotCaptureWidget from '../widgets/ScreenshotCaptureWidget';
 import MacIcon from './MacIcon';
-import AddAppModal from './AddAppModal';
+import BatteryIndicator from './BatteryIndicator';
 import useDockMagnification from '../hooks/useDockMagnification';
 
 const VERTICAL_WIDGET_SLOT = 44;
@@ -67,7 +68,7 @@ export const Dock: React.FC = () => {
     toggleSettings,
     removePinnedApp,
   } = useConfigStore();
-  const { activePopover } = usePopover();
+  const { activePopover, closePopover } = usePopover();
   const { dragProps, dragOverId, draggedId, isDragging } = useDragReorder();
 
   const [isHovered, setIsHovered] = useState(false);
@@ -76,7 +77,6 @@ export const Dock: React.FC = () => {
     height: typeof window !== 'undefined' ? window.innerHeight : 1080,
   });
   const [bouncingAppId, setBouncingAppId] = useState<string | null>(null);
-  const [isAddAppOpen, setIsAddAppOpen] = useState(false);
   const [appContextMenu, setAppContextMenu] = useState<{
     id: string;
     x: number;
@@ -97,7 +97,14 @@ export const Dock: React.FC = () => {
   const isLiquidGlass = Boolean(dock.liquidGlassEnabled);
   const dockSample = useLiquidGlassStore((s) => s.getDockSample(position));
 
-  const sortedWidgets = Array.from(new Set(widgetOrder)).filter((id) => enabledWidgets.includes(id));
+  const hasMedia = useMediaStore((s) => Boolean(s.mediaInfo && (s.mediaInfo.title || s.mediaInfo.artist)));
+  const sortedWidgets = Array.from(new Set(widgetOrder))
+    .filter((id) => enabledWidgets.includes(id))
+    .filter((id) => id !== WIDGET_IDS.MEDIA_PLAYER || hasMedia);
+
+  useEffect(() => {
+    if (!hasMedia && activePopover === 'media-player') closePopover();
+  }, [hasMedia, activePopover, closePopover]);
   const pinnedApps = dock.pinnedApps || [];
 
   const widgetCount = sortedWidgets.length;
@@ -159,7 +166,7 @@ export const Dock: React.FC = () => {
 
   const smartHide = Boolean(dock.desktopOnly) && !dock.autoHide && !dock.showOnHover;
   const isAutoHideEnabled = dock.autoHide || dock.showOnHover || (smartHide && !desktopVisible);
-  const isVisible = isHovered || activePopover !== null || isAddAppOpen || appContextMenu !== null;
+  const isVisible = isHovered || activePopover !== null || appContextMenu !== null;
   const shouldHide = dockHidden || (Boolean(dock.replaceTaskbar) && taskbarFullscreen);
   const slidAway = shouldHide || (isAutoHideEnabled && !isVisible);
   const [unmounted, setUnmounted] = useState(false);
@@ -190,7 +197,7 @@ export const Dock: React.FC = () => {
 
   const releaseHover = () => {
     setIsHovered(false);
-    if (!activePopover && !isAddAppOpen && !appContextMenu) {
+    if (!activePopover && !appContextMenu) {
       window.electronAPI?.setIgnoreMouseEvents(true, true);
     }
   };
@@ -384,16 +391,6 @@ export const Dock: React.FC = () => {
           );
         })}
 
-        <button
-          data-dock-item="dock-add-btn"
-          data-dock-title="Add Application"
-          className="dock-add-btn macos-dock-item"
-          onClick={() => setIsAddAppOpen(true)}
-          title=""
-        >
-          <IconPlus size={14} />
-        </button>
-
         {sortedWidgets.length > 0 && <div className="widget-separator macos-separator" />}
 
         {sortedWidgets.map((id, index) => {
@@ -418,6 +415,8 @@ export const Dock: React.FC = () => {
             </React.Fragment>
           );
         })}
+
+        {dock.showBattery !== false && <BatteryIndicator />}
       </div>
 
       {hoveredItem && (
@@ -518,7 +517,6 @@ export const Dock: React.FC = () => {
         );
       })()}
 
-      <AddAppModal isOpen={isAddAppOpen} onClose={() => setIsAddAppOpen(false)} />
     </>
   );
 };

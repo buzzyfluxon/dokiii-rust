@@ -14,6 +14,7 @@ import { WidgetLibraryView } from './library/WidgetLibraryView';
 import appIcon from '../assets/icon.png';
 import { isControlCenterWindow } from '../platform/windowKind';
 import { WidgetColorStudio } from './WidgetColorStudio';
+import AddAppModal from './AddAppModal';
 import './dokiii-app.css';
 
 export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => {
@@ -48,6 +49,7 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
   const installUpdate = useUpdaterStore((s) => s.installUpdate);
 
   const [newProfileName, setNewProfileName] = useState('');
+  const [isAddAppOpen, setIsAddAppOpen] = useState(false);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [editNameInput, setEditNameInput] = useState('');
   const standalone = isControlCenterWindow();
@@ -450,6 +452,22 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
   const renderDockTab = () => (
     <div className="dokiii-content-body">
       <div className="dokiii-card">
+        <span className="dokiii-card-title">Dock Apps</span>
+
+        <div className="dokiii-row">
+          <div className="dokiii-row-label">
+            <span className="dokiii-row-name">Add Application</span>
+            <span className="dokiii-row-desc">Pin an app or a website to the dock</span>
+          </div>
+          <button className="dokiii-btn primary" onClick={() => setIsAddAppOpen(true)}>
+            Add
+          </button>
+        </div>
+      </div>
+
+      <AddAppModal isOpen={isAddAppOpen} onClose={() => setIsAddAppOpen(false)} />
+
+      <div className="dokiii-card">
         <span className="dokiii-card-title">Dock Position & Sizing</span>
 
         <div className="dokiii-row">
@@ -575,6 +593,40 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
               updateConfig({ replaceTaskbar: next });
               window.electronAPI?.setReplaceTaskbar(next);
             }}
+          >
+            <div className="dokiii-toggle-handle" />
+          </div>
+        </div>
+      </div>
+
+      <div className="dokiii-card">
+        <span className="dokiii-card-title">Status</span>
+
+        <div className="dokiii-row">
+          <div className="dokiii-row-label">
+            <span className="dokiii-row-name">Show Battery</span>
+            <span className="dokiii-row-desc">Small battery level at the end of the dock. Only shown on laptops.</span>
+          </div>
+          <div
+            className={`dokiii-toggle ${dock.showBattery !== false ? 'active' : ''}`}
+            onClick={() => updateConfig({ showBattery: dock.showBattery === false })}
+          >
+            <div className="dokiii-toggle-handle" />
+          </div>
+        </div>
+      </div>
+
+      <div className="dokiii-card">
+        <span className="dokiii-card-title">Search</span>
+
+        <div className="dokiii-row">
+          <div className="dokiii-row-label">
+            <span className="dokiii-row-name">Alt + Space shortcut</span>
+            <span className="dokiii-row-desc">Open the search from anywhere. Turn off if another app already uses this shortcut.</span>
+          </div>
+          <div
+            className={`dokiii-toggle ${dock.searchHotkey !== false ? 'active' : ''}`}
+            onClick={() => updateConfig({ searchHotkey: dock.searchHotkey === false })}
           >
             <div className="dokiii-toggle-handle" />
           </div>

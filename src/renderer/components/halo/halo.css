@@ -31,8 +31,9 @@
   align-items: center;
   overflow: hidden;
   box-sizing: border-box;
-  transition: width 520ms cubic-bezier(0.32, 1.32, 0.5, 1), height 520ms cubic-bezier(0.32, 1.32, 0.5, 1), border-radius 420ms cubic-bezier(0.32, 1.2, 0.5, 1), box-shadow 300ms ease, background 250ms ease, padding 420ms cubic-bezier(0.32, 1.2, 0.5, 1), transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1);
-  will-change: width, height;
+  --halo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 460ms var(--halo-ease), height 460ms var(--halo-ease), border-radius 460ms var(--halo-ease), padding 460ms var(--halo-ease), box-shadow 300ms ease, background 250ms ease, transform 260ms var(--halo-ease);
+  contain: layout paint;
 }
 
 .halo-root.reduced-motion .halo-pill,
@@ -46,13 +47,32 @@
 }
 
 .halo-pill.state-idle {
-  width: 140px;
-  height: 34px;
-  padding: 4px 10px;
-  gap: 8px;
+  width: 64px;
+  height: 22px;
+  padding: 0;
+  gap: 0;
+  border-radius: 11px;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0.5px 0.5px rgba(255, 255, 255, 0.2);
+}
+
+.halo-pill.state-idle .halo-compact-wrap {
+  justify-content: center;
+}
+
+.halo-pill.state-idle .halo-logo {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.halo-pill.state-idle:hover {
+  transform: scale(1.08);
 }
 
 .halo-pill.state-music {
+  border-radius: 18px;
   width: 240px;
   height: 36px;
   padding: 4px 10px;
@@ -60,6 +80,7 @@
 }
 
 .halo-pill.state-system {
+  border-radius: 18px;
   width: 210px;
   height: 36px;
   padding: 4px 10px;
@@ -67,6 +88,7 @@
 }
 
 .halo-pill.state-notification {
+  border-radius: 18px;
   width: 220px;
   height: 36px;
   padding: 4px 10px;
@@ -343,7 +365,7 @@
   gap: 8px;
   width: 100%;
   min-width: 0;
-  animation: haloCompactIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: haloCompactIn 320ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
 }
 
 .halo-exp-wrap {
@@ -355,53 +377,42 @@
   justify-content: space-between;
   align-items: stretch;
   transform-origin: 50% 0;
-  animation: haloExpIn 520ms cubic-bezier(0.22, 1.1, 0.36, 1) 70ms both;
+  animation: haloExpIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
 }
 
 .halo-exp-wrap.leaving {
-  animation: haloExpOut 170ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: haloExpOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .halo-exp-wrap .halo-exp-header {
-  animation: haloRise 440ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  animation: haloRise 380ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
 }
 
 .halo-exp-wrap .halo-exp-art {
-  animation: haloArtIn 560ms cubic-bezier(0.22, 1.3, 0.36, 1) 150ms both;
+  animation: haloArtIn 440ms cubic-bezier(0.22, 1.2, 0.36, 1) 160ms both;
 }
 
 .halo-exp-wrap .halo-exp-info {
-  animation: haloRise 460ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
+  animation: haloRise 400ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
 }
 
 .halo-exp-wrap .halo-exp-controls {
-  animation: haloRise 460ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
-}
-
-.halo-root:has(.state-expanded) {
-  animation: haloLift 560ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
-}
-
-@keyframes haloLift {
-  0% { transform: translateX(-50%) translateY(0) scale(1); }
-  35% { transform: translateX(-50%) translateY(2px) scale(1.035); }
-  100% { transform: translateX(-50%) translateY(0) scale(1); }
+  animation: haloRise 400ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
 }
 
 @keyframes haloCompactIn {
-  0% { opacity: 0; transform: scale(0.88); filter: blur(5px); }
-  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes haloExpIn {
-  0% { opacity: 0; transform: scale(0.9); filter: blur(10px); }
-  60% { filter: blur(0); }
-  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+  0% { opacity: 0; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes haloExpOut {
-  0% { opacity: 1; transform: scale(1); filter: blur(0); }
-  100% { opacity: 0; transform: scale(0.94); filter: blur(8px); }
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.96); }
 }
 
 @keyframes haloRise {

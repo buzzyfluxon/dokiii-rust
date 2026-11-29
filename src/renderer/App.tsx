@@ -9,6 +9,7 @@ import Settings from './components/Settings';
 import { DesktopWidgetsLayer } from './components/desktop-widgets/DesktopWidgetsLayer';
 import { DokiiiApp } from './components/DokiiiApp';
 import Halo from './components/halo/Halo';
+import SpotlightSearch, { SPOTLIGHT_ID } from './components/SpotlightSearch';
 import MusicAmbient from './components/ambient/MusicAmbient';
 import SnowLayer from './components/snow/SnowLayer';
 import UpdateNotification from './components/updater/UpdateNotification';
@@ -52,15 +53,21 @@ const App: React.FC = () => {
   const setUpdaterStatus = useUpdaterStore((s) => s.setUpdaterStatus);
   const hydrateUpdater = useUpdaterStore((s) => s.hydrate);
 
+  const searchHotkey = useConfigStore((s) => s.dock.searchHotkey !== false);
+
   const [activePopover, setActivePopover] = useState<string | null>(null);
+  const activePopoverRef = React.useRef<string | null>(null);
+  activePopoverRef.current = activePopover;
 
   const openPopover = useCallback((id: string) => {
     setActivePopover(id);
+    activePopoverRef.current = id;
     window.electronAPI?.setPopoverOpen(true);
   }, []);
 
   const closePopover = useCallback(() => {
     setActivePopover(null);
+    activePopoverRef.current = null;
     window.electronAPI?.setPopoverOpen(false);
   }, []);
 
@@ -69,6 +76,19 @@ const App: React.FC = () => {
     initConfig();
     initLiquidGlass();
   }, [initWidget, initConfig, initLiquidGlass]);
+
+  // Alt+Space (when enabled) toggles the Spotlight search.
+  useEffect(() => {
+    window.electronAPI?.setSearchHotkey?.(searchHotkey);
+  }, [searchHotkey]);
+
+  useEffect(() => {
+    const off = window.electronAPI?.onSearchToggle?.(() => {
+      if (activePopoverRef.current === SPOTLIGHT_ID) closePopover();
+      else openPopover(SPOTLIGHT_ID);
+    });
+    return () => off?.();
+  }, [openPopover, closePopover]);
 
   useEffect(() => {
     const isModal = isWidgetLibraryOpen || isSettingsOpen || isDokiiiAppOpen;
@@ -170,6 +190,7 @@ const App: React.FC = () => {
         {!isDokiiiAppOpen && !hideOverlays && <MusicAmbient />}
         {!isDokiiiAppOpen && <Dock />}
         {!isDokiiiAppOpen && <SnowLayer />}
+        {!isDokiiiAppOpen && <SpotlightSearch />}
         {isWidgetLibraryOpen && <WidgetLibrary />}
         {isSettingsOpen && <Settings />}
         {isDokiiiAppOpen && <DokiiiApp />}

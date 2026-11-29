@@ -135,7 +135,7 @@
 }
 
 [data-dock-item] {
-  will-change: transform, margin;
+  will-change: transform;
   transition: none !important;
 }
 
@@ -272,27 +272,29 @@
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-.dock-add-btn {
-  width: 32px;
-  height: 32px;
+.dock-battery {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--widget-bg);
-  border: 0.5px solid var(--widget-border);
-  color: var(--text-secondary);
-  font-size: 13px;
-  cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  gap: 5px;
+  padding: 0 8px;
   flex-shrink: 0;
-  margin: 0 3px;
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  user-select: none;
 }
 
-.dock-add-btn:hover {
-  background: var(--widget-bg-hover);
-  color: var(--text-primary);
-  border-color: rgba(255, 255, 255, 0.18);
+.dock-battery.low {
+  color: #ff453a;
+}
+
+.dock-container.dock-left .dock-battery,
+.dock-container.dock-right .dock-battery {
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 0;
+  font-size: 10px;
 }
 
 .macos-app-slot {

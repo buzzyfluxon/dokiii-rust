@@ -11,6 +11,7 @@ mod cursor;
 mod debuglog;
 mod display;
 mod filesystem;
+mod hotkey;
 mod icon;
 mod lnk;
 mod media;
@@ -68,6 +69,7 @@ fn main() {
             taskbar::set_replace_taskbar,
             taskbar::set_desktop_dock_mode,
             apps::search_apps,
+            hotkey::set_search_hotkey,
             process::open_target,
             process::run_command,
             system::get_system_metrics,
@@ -132,6 +134,18 @@ fn main() {
             updater::start(handle.clone());
             audio::start_watcher(handle.clone());
             system::start_trimmer();
+            {
+                let state = app.state::<AppState>();
+                let enabled = match state.config.lock() {
+                    Ok(cfg) => cfg,
+                    Err(poisoned) => poisoned.into_inner(),
+                }
+                .get("dock")
+                .and_then(|dock| dock.get("searchHotkey"))
+                .and_then(|value| value.as_bool())
+                .unwrap_or(true);
+                hotkey::start(handle.clone(), enabled);
+            }
             cursor::start(handle);
             Ok(())
         })

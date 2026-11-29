@@ -110,6 +110,8 @@ export function installTauriBridge(): boolean {
     onShowApp: (callback) => subscribe('dock:showApp', () => callback()),
     onCloseApp: (callback) => subscribe('dock:closeApp', () => callback()),
     onToggleDock: (callback) => subscribe('dock:toggleVisibility', () => callback()),
+    setSearchHotkey: (enabled) => call<void>('set_search_hotkey', { enabled }),
+    onSearchToggle: (callback) => subscribe('search:toggle', () => callback()),
     showUninstall: () => call<void>('show_uninstall'),
     getScreenshotsDir: () => call<string>('get_screenshots_dir'),
     getWallpaperColors: () => call<WallpaperPalette>('get_wallpaper_colors'),

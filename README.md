@@ -40,11 +40,24 @@ Every version is on the [Releases page](https://github.com/buzzyfluxon/dokiii-ru
 
 ---
 
+## What's New in 2.3.5
+
+- **New search.** The wide search box on the dock is now a small search icon. Click it, or press Alt + Space, to open a centered Spotlight-style search with big type, app icons and grouped results. Esc or a click outside closes it. The shortcut can be turned off in the Dock tab.
+- **Recycle Bin looks like macOS.** A frosted-glass trash can that shows paper when it has items. Right-click it to open or empty the bin.
+- **Halo shrinks when idle.** With nothing playing and no events, Halo is a small pinched capsule with just the logo instead of a wide bar. It opens up when music or an event arrives.
+- **Lighter dock animation.** The hover magnification now reads all icon positions once per frame instead of once per icon, only touches icons that actually changed, stops its loop when the cursor rests, and no longer re-renders the whole dock for the tooltip on every frame. The clock now ticks once a minute unless a clock face or seconds label is on screen.
+- **Smoother Halo animation.** Opening, closing and switching states now use one smooth curve and animate only size, opacity and scale. The blur effects are gone, which is lighter on the CPU.
+
 ## What's New in 2.3.4
 
 - **Spotlight-style search.** The Search widget now finds applications with their real icons, Windows Settings pages and files, grouped under Top Hit, Applications, Settings and Files. Use the arrow keys and Enter, or click.
 - **Hide Only Over Windows.** A new option in the Auto Hide card keeps the dock visible on the desktop and slides it away when a window covers the screen. Move to the screen edge to bring it back.
+- **Battery on the dock.** A small battery level shows at the end of the dock on laptops. It updates once a minute and can be turned off in the Dock tab. Desktop PCs without a battery never show it.
+- **Media widget hides itself.** The dock's media player only shows while a track is loaded, and disappears when nothing is playing.
+- **Microsoft Store apps are found.** Apps installed from the Microsoft Store, such as WhatsApp, now show up in search and in the Add Application list.
+- **Cleaner dock.** The plus button is gone from the dock. Add apps and websites from the Dock tab in the Control Center instead.
 - **Dock animations.** The dock now slides in and out smoothly, like the macOS dock, when it appears on start, hides over a full-screen app, auto-hides or comes back from the screen edge.
+- **Magnification no longer stops working.** If the dock was hidden or removed while the cursor was over it, the hover animation could stay off until DOKIII restarted. It now recovers on its own.
 - **Control Center stays in front.** It no longer ends up behind the desktop widgets when Replace Windows Taskbar is on.
 
 ## What's New in 2.3.3

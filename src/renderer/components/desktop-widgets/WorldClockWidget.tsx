@@ -1,6 +1,6 @@
 import React from 'react';
 import { DesktopWidgetSize } from '../../../shared/constants';
-import { useTimeStore } from '../../store/timeStore';
+import { useTimeStore, useSecondsConsumer } from '../../store/timeStore';
 
 interface WorldClockProps {
   size: DesktopWidgetSize;
@@ -29,6 +29,7 @@ export const WorldClockWidget: React.FC<WorldClockProps> = ({
   customTitle = 'At Home',
   city = 'Local',
 }) => {
+  useSecondsConsumer(size !== 'small');
   const time = useTimeStore((s) => s.timeString);
   const secondsNum = useTimeStore((s) => (size === 'small' ? 0 : s.seconds));
   const sec = size === 'small' ? '' : String(secondsNum).padStart(2, '0');

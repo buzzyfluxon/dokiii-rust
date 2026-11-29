@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { create } from 'zustand';
 
 interface TimeState {
@@ -46,7 +47,8 @@ const buildInitial = (): TimeState => {
 export const useTimeStore = create<TimeState>(() => buildInitial());
 
 let prevMinKey = '';
-let tickerId: NodeJS.Timeout | null = null;
+let tickerId: ReturnType<typeof setTimeout> | null = null;
+let secondConsumers = 0;
 
 const tick = () => {
   const now = new Date();
@@ -83,17 +85,47 @@ const tick = () => {
   useTimeStore.setState(partial);
 };
 
+// One tick per second only while something on screen shows seconds (a clock face or a seconds label).
+// Otherwise the clock wakes up once a minute, which is all the dock and widgets need.
+const scheduleNext = () => {
+  if (tickerId !== null) clearTimeout(tickerId);
+  const now = Date.now();
+  const delay =
+    secondConsumers > 0 ? 1000 - (now % 1000) + 5 : 60000 - (now % 60000) + 50;
+  tickerId = setTimeout(() => {
+    tick();
+    scheduleNext();
+  }, delay);
+};
+
 const ensureTicker = () => {
   if (tickerId !== null) return;
   const initial = buildInitial();
   prevMinKey = initial.minuteKey;
-  tickerId = setInterval(tick, 1000);
+  scheduleNext();
+};
+
+/** Call from any component that shows seconds. */
+export const useSecondsConsumer = (active: boolean = true) => {
+  useEffect(() => {
+    if (!active) return;
+    secondConsumers++;
+    if (secondConsumers === 1) {
+      tick();
+      scheduleNext();
+    }
+    return () => {
+      secondConsumers--;
+      if (secondConsumers === 0) scheduleNext();
+    };
+  }, [active]);
 };
 
 ensureTicker();
 
 export const useClockAngles = () => {
   ensureTicker();
+  useSecondsConsumer();
   const hour = useTimeStore((s) => s.hourAngle);
   const minute = useTimeStore((s) => s.minuteAngle);
   const second = useTimeStore((s) => s.secondAngle);
@@ -102,6 +134,7 @@ export const useClockAngles = () => {
 
 export const useSecondTick = () => {
   ensureTicker();
+  useSecondsConsumer();
   const hour = useTimeStore((s) => s.hourAngle);
   const minute = useTimeStore((s) => s.minuteAngle);
   const second = useTimeStore((s) => s.secondAngle);
