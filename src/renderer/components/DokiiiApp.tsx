@@ -513,7 +513,10 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
           </div>
           <div
             className={`dokiii-toggle ${dock.autoHide ? 'active' : ''}`}
-            onClick={() => updateConfig({ autoHide: !dock.autoHide })}
+            onClick={() => {
+              updateConfig({ autoHide: !dock.autoHide, desktopOnly: false });
+              window.electronAPI?.setDesktopDockMode(false);
+            }}
           >
             <div className="dokiii-toggle-handle" />
           </div>
@@ -526,7 +529,29 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
           </div>
           <div
             className={`dokiii-toggle ${dock.showOnHover ? 'active' : ''}`}
-            onClick={() => updateConfig({ showOnHover: !dock.showOnHover })}
+            onClick={() => {
+              updateConfig({ showOnHover: !dock.showOnHover, desktopOnly: false });
+              window.electronAPI?.setDesktopDockMode(false);
+            }}
+          >
+            <div className="dokiii-toggle-handle" />
+          </div>
+        </div>
+
+        <div className="dokiii-row">
+          <div className="dokiii-row-label">
+            <span className="dokiii-row-name">Hide Only Over Windows</span>
+            <span className="dokiii-row-desc">
+              Dock stays visible on the desktop and slides away when a window covers it. Move to the screen edge to bring it back.
+            </span>
+          </div>
+          <div
+            className={`dokiii-toggle ${dock.desktopOnly ? 'active' : ''}`}
+            onClick={() => {
+              const next = !dock.desktopOnly;
+              updateConfig(next ? { desktopOnly: true, autoHide: false, showOnHover: false } : { desktopOnly: false });
+              window.electronAPI?.setDesktopDockMode(next);
+            }}
           >
             <div className="dokiii-toggle-handle" />
           </div>

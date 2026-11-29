@@ -66,6 +66,8 @@ fn main() {
             commands::show_settings,
             commands::set_auto_hide,
             taskbar::set_replace_taskbar,
+            taskbar::set_desktop_dock_mode,
+            apps::search_apps,
             process::open_target,
             process::run_command,
             system::get_system_metrics,

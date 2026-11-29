@@ -40,6 +40,13 @@ Every version is on the [Releases page](https://github.com/buzzyfluxon/dokiii-ru
 
 ---
 
+## What's New in 2.3.4
+
+- **Spotlight-style search.** The Search widget now finds applications with their real icons, Windows Settings pages and files, grouped under Top Hit, Applications, Settings and Files. Use the arrow keys and Enter, or click.
+- **Hide Only Over Windows.** A new option in the Auto Hide card keeps the dock visible on the desktop and slides it away when a window covers the screen. Move to the screen edge to bring it back.
+- **Dock animations.** The dock now slides in and out smoothly, like the macOS dock, when it appears on start, hides over a full-screen app, auto-hides or comes back from the screen edge.
+- **Control Center stays in front.** It no longer ends up behind the desktop widgets when Replace Windows Taskbar is on.
+
 ## What's New in 2.3.3
 
 - **Fixed the dead zone in taskbar mode.** The Control Center was also receiving the cursor position of the main window and reporting its own, wrong click areas. The two windows kept overwriting each other, which blocked clicks in a tall area in the middle of the screen and made hover and magnification unreliable. Only the main window decides what is clickable now.
@@ -144,7 +151,7 @@ npm run tauri:dev
 npm run tauri:build
 ```
 
-The installer is written to `src-tauri/target/release/bundle/nsis`. Pushing a tag that starts with `v` (for example `v2.3.3`) builds it and publishes `DOKIII-Installer.exe` and `DOKIII-Setup.exe` through GitHub Actions. The setup window lives in `installer/`; the workflow copies `DOKIII-Setup.exe` into `installer/src-tauri/payload` and builds it with `cargo tauri build --no-bundle` from `installer/src-tauri`. See `docs/ARCHITECTURE.md` for how the pieces fit together.
+The installer is written to `src-tauri/target/release/bundle/nsis`. Pushing a tag that starts with `v` (for example `v2.3.4`) builds it and publishes `DOKIII-Installer.exe` and `DOKIII-Setup.exe` through GitHub Actions. The setup window lives in `installer/`; the workflow copies `DOKIII-Setup.exe` into `installer/src-tauri/payload` and builds it with `cargo tauri build --no-bundle` from `installer/src-tauri`. See `docs/ARCHITECTURE.md` for how the pieces fit together.
 
 ---
 

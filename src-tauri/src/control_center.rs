@@ -54,6 +54,7 @@ fn schedule_destroy(app: AppHandle) {
 fn build(app: &AppHandle) -> Result<WebviewWindow, String> {
     WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("index.html".into()))
         .title("DOKIII Control Center")
+        .always_on_top(true)
         .initialization_script("window.__DOKIII_WINDOW__ = 'control-center';")
         .inner_size(1040.0, 680.0)
         .min_inner_size(820.0, 520.0)

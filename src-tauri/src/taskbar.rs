@@ -13,6 +13,8 @@ use crate::state::AppState;
 static ENABLED: AtomicBool = AtomicBool::new(false);
 static FULLSCREEN: AtomicBool = AtomicBool::new(false);
 static GENERATION: AtomicU64 = AtomicU64::new(0);
+static SMART: AtomicBool = AtomicBool::new(false);
+static SMART_GENERATION: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Serialize, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -328,6 +330,20 @@ pub fn start_from_config(app: &AppHandle) {
     if wanted {
         set_enabled(app, true);
     }
+    let smart = {
+        let state = app.state::<AppState>();
+        let cfg = match state.config.lock() {
+            Ok(guard) => guard,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        cfg.get("dock")
+            .and_then(|dock| dock.get("desktopOnly"))
+            .and_then(|value| value.as_bool())
+            .unwrap_or(false)
+    };
+    if smart {
+        set_smart_hide(app, true);
+    }
 }
 
 pub fn disable_and_persist(app: &AppHandle) {
@@ -349,7 +365,44 @@ pub fn disable_and_persist(app: &AppHandle) {
     let _ = app.emit("dock:configChanged", json!({ "replaceTaskbar": false }));
 }
 
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct DesktopState {
+    desktop_visible: bool,
+}
+
+pub fn set_smart_hide(app: &AppHandle, enabled: bool) {
+    if enabled == SMART.load(Ordering::Relaxed) {
+        return;
+    }
+    SMART.store(enabled, Ordering::Relaxed);
+    let generation = SMART_GENERATION.fetch_add(1, Ordering::Relaxed) + 1;
+    if !enabled {
+        let _ = app.emit("desktop:state", DesktopState { desktop_visible: true });
+        return;
+    }
+    let worker = app.clone();
+    let _ = std::thread::Builder::new()
+        .name("dokiii-desktop".into())
+        .spawn(move || {
+            let mut last: Option<bool> = None;
+            while SMART.load(Ordering::Relaxed) && SMART_GENERATION.load(Ordering::Relaxed) == generation {
+                let visible = crate::snow::desktop_visible(&worker);
+                if last != Some(visible) {
+                    let _ = worker.emit("desktop:state", DesktopState { desktop_visible: visible });
+                    last = Some(visible);
+                }
+                std::thread::sleep(Duration::from_millis(400));
+            }
+        });
+}
+
 #[tauri::command]
 pub fn set_replace_taskbar(app: AppHandle, enabled: bool) {
     set_enabled(&app, enabled);
+}
+
+#[tauri::command]
+pub fn set_desktop_dock_mode(app: AppHandle, enabled: bool) {
+    set_smart_hide(&app, enabled);
 }

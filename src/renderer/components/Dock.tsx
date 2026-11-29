@@ -57,6 +57,7 @@ const WIDGET_COMPONENTS: Record<string, React.FC> = {
 export const Dock: React.FC = () => {
   const { enabledWidgets, widgetOrder } = useWidgetStore();
   const taskbarFullscreen = useConfigStore((s) => s.taskbarFullscreen);
+  const desktopVisible = useConfigStore((s) => s.taskbarDesktopVisible);
   const {
     dock,
     dockHidden,
@@ -156,8 +157,21 @@ export const Dock: React.FC = () => {
     isDragging,
   });
 
-  const isAutoHideEnabled = dock.autoHide || dock.showOnHover;
+  const smartHide = Boolean(dock.desktopOnly) && !dock.autoHide && !dock.showOnHover;
+  const isAutoHideEnabled = dock.autoHide || dock.showOnHover || (smartHide && !desktopVisible);
   const isVisible = isHovered || activePopover !== null || isAddAppOpen || appContextMenu !== null;
+  const shouldHide = dockHidden || (Boolean(dock.replaceTaskbar) && taskbarFullscreen);
+  const slidAway = shouldHide || (isAutoHideEnabled && !isVisible);
+  const [unmounted, setUnmounted] = useState(false);
+
+  useEffect(() => {
+    if (!shouldHide) {
+      setUnmounted(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setUnmounted(true), 450);
+    return () => clearTimeout(timer);
+  }, [shouldHide]);
 
   const clearHideTimer = () => {
     if (hideTimer.current) {
@@ -264,7 +278,7 @@ export const Dock: React.FC = () => {
         right: 'auto',
         top: '50%',
         bottom: 'auto',
-        transform: isAutoHideEnabled && !isVisible ? 'translateX(calc(-100% - 24px)) translateY(-50%)' : 'translateX(0) translateY(-50%)',
+        transform: slidAway ? 'translateX(calc(-100% - 24px)) translateY(-50%)' : 'translateX(0) translateY(-50%)',
         flexDirection: 'column',
         height: 'max-content',
         maxHeight: '92vh',
@@ -279,7 +293,7 @@ export const Dock: React.FC = () => {
         right: '12px',
         top: '50%',
         bottom: 'auto',
-        transform: isAutoHideEnabled && !isVisible ? 'translateX(calc(100% + 24px)) translateY(-50%)' : 'translateX(0) translateY(-50%)',
+        transform: slidAway ? 'translateX(calc(100% + 24px)) translateY(-50%)' : 'translateX(0) translateY(-50%)',
         flexDirection: 'column',
         height: 'max-content',
         maxHeight: '92vh',
@@ -291,7 +305,7 @@ export const Dock: React.FC = () => {
       position: 'fixed',
       bottom: '12px',
       left: '50%',
-      transform: isAutoHideEnabled && !isVisible ? 'translateX(-50%) translateY(calc(100% + 24px))' : 'translateX(-50%) translateY(0)',
+      transform: slidAway ? 'translateX(-50%) translateY(calc(100% + 24px))' : 'translateX(-50%) translateY(0)',
       flexDirection: 'row',
       height: `${effectiveBaseSize + 8}px`,
       width: 'max-content',
@@ -300,11 +314,11 @@ export const Dock: React.FC = () => {
     };
   };
 
-  if (dockHidden || (dock.replaceTaskbar && taskbarFullscreen)) return null;
+  if (shouldHide && unmounted) return null;
 
   return (
     <>
-      {isAutoHideEnabled && (
+      {isAutoHideEnabled && !shouldHide && (
         <div
           className={`dock-edge-trigger dock-edge-${position}`}
           onPointerEnter={handleEdgePointerEnter}
@@ -313,7 +327,7 @@ export const Dock: React.FC = () => {
       )}
       <div
         ref={dockRef}
-        className={`dock-container macos-dock-style dock-${position}${isAutoHideEnabled ? ' auto-hide' : ''}${isAutoHideEnabled && isVisible ? ' visible' : ''}${isLiquidGlass ? ' liquid-glass-active' : ''}`}
+        className={`dock-container macos-dock-style dock-${position}${isAutoHideEnabled ? ' auto-hide' : ''}${isAutoHideEnabled && isVisible ? ' visible' : ''}${slidAway ? '' : ' dock-shown'}${shouldHide ? ' dock-gone' : ''}${isLiquidGlass ? ' liquid-glass-active' : ''}`}
         onPointerEnter={handleContainerPointerEnter}
         onPointerLeave={handleContainerPointerLeave}
         onPointerMove={onPointerMove}
@@ -328,7 +342,7 @@ export const Dock: React.FC = () => {
           ['--dock-slot' as string]: `${verticalWidgetSlot}px`,
           backdropFilter: `blur(${dock.blur || 50}px) saturate(180%)`,
           WebkitBackdropFilter: `blur(${dock.blur || 50}px) saturate(180%)`,
-          opacity: isAutoHideEnabled && !isVisible ? 0 : 1,
+          opacity: slidAway ? 0 : 1,
           ...(isLiquidGlass && dockSample
             ? {
                 background: dockSample.bgRgba,

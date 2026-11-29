@@ -41,6 +41,7 @@ interface ConfigState {
   taskbarFullscreen: boolean;
   taskbarDesktopVisible: boolean;
   setTaskbarState: (fullscreen: boolean, desktopVisible: boolean) => void;
+  setDesktopVisible: (desktopVisible: boolean) => void;
   initialized: boolean;
   launchOnStartup: boolean;
   setLaunchOnStartup: (enabled: boolean) => void;
@@ -115,6 +116,7 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
   taskbarDesktopVisible: true,
   setTaskbarState: (fullscreen, desktopVisible) =>
     set({ taskbarFullscreen: fullscreen, taskbarDesktopVisible: desktopVisible }),
+  setDesktopVisible: (desktopVisible) => set({ taskbarDesktopVisible: desktopVisible }),
   initialized: false,
   launchOnStartup: false,
   setLaunchOnStartup: (enabled) => {

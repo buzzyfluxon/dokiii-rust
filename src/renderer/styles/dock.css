@@ -21,7 +21,50 @@
   gap: 3px;
   isolation: isolate;
   will-change: transform;
-  transition: transform var(--transition-normal), opacity var(--transition-normal);
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease;
+}
+
+.dock-container.dock-shown {
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+}
+
+.dock-container.dock-gone {
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms ease, visibility 0s linear 320ms;
+}
+
+@keyframes dockEnterBottom {
+  from {
+    transform: translateX(-50%) translateY(calc(100% + 24px));
+    opacity: 0;
+  }
+}
+
+@keyframes dockEnterLeft {
+  from {
+    transform: translateX(calc(-100% - 24px)) translateY(-50%);
+    opacity: 0;
+  }
+}
+
+@keyframes dockEnterRight {
+  from {
+    transform: translateX(calc(100% + 24px)) translateY(-50%);
+    opacity: 0;
+  }
+}
+
+.dock-container.dock-bottom {
+  animation: dockEnterBottom 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dock-container.dock-left {
+  animation: dockEnterLeft 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dock-container.dock-right {
+  animation: dockEnterRight 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .dock-container::-webkit-scrollbar {

@@ -26,6 +26,9 @@ export interface ElectronAPI {
   getDownloads(): Promise<DownloadFile[]>;
   getRecentScreenshots(): Promise<ScreenshotFile[]>;
   searchFiles(query: string): Promise<FileSearchResult[]>;
+  searchApps(query: string): Promise<AppInfo[]>;
+  setDesktopDockMode(enabled: boolean): Promise<void>;
+  onDesktopState(callback: (state: { desktopVisible: boolean }) => void): () => void;
   launchApp(appPath: string): Promise<void>;
   openPath(filePath: string): Promise<void>;
   openUrl(url: string): Promise<void>;

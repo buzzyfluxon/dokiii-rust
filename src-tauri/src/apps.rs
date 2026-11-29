@@ -1,5 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
@@ -96,34 +98,39 @@ pub fn icon_for(path: &str) -> Option<String> {
     icon::file_icon_data_url(path, 128)
 }
 
+fn collect_apps() -> Vec<(String, String, String)> {
+    let mut roots: Vec<PathBuf> = vec![shellpaths::start_menu_common()];
+    if let Some(appdata) = std::env::var_os("APPDATA") {
+        roots.push(
+            PathBuf::from(appdata)
+                .join("Microsoft")
+                .join("Windows")
+                .join("Start Menu")
+                .join("Programs"),
+        );
+    }
+    let mut found = Vec::new();
+    for root in roots {
+        walk(&root, &mut found);
+    }
+
+    let mut unique: Vec<(String, String, String)> = Vec::new();
+    for item in found {
+        if let Some(existing) = unique.iter_mut().find(|u| u.0 == item.0) {
+            *existing = item;
+        } else {
+            unique.push(item);
+        }
+    }
+    unique.retain(|item| !excluded(&item.0));
+    unique.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+    unique
+}
+
 #[tauri::command]
 pub async fn get_installed_apps() -> Vec<AppInfo> {
     tauri::async_runtime::spawn_blocking(|| {
-        let mut roots: Vec<PathBuf> = vec![shellpaths::start_menu_common()];
-        if let Some(appdata) = std::env::var_os("APPDATA") {
-            roots.push(
-                PathBuf::from(appdata)
-                    .join("Microsoft")
-                    .join("Windows")
-                    .join("Start Menu")
-                    .join("Programs"),
-            );
-        }
-        let mut found = Vec::new();
-        for root in roots {
-            walk(&root, &mut found);
-        }
-
-        let mut unique: Vec<(String, String, String)> = Vec::new();
-        for item in found {
-            if let Some(existing) = unique.iter_mut().find(|u| u.0 == item.0) {
-                *existing = item;
-            } else {
-                unique.push(item);
-            }
-        }
-        unique.retain(|item| !excluded(&item.0));
-        unique.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+        let unique = collect_apps();
 
         unique
             .into_iter()
@@ -138,6 +145,70 @@ pub async fn get_installed_apps() -> Vec<AppInfo> {
                 AppInfo {
                     name,
                     path: target,
+                    icon,
+                }
+            })
+            .collect()
+    })
+    .await
+    .unwrap_or_default()
+}
+
+static APP_INDEX: Mutex<Option<(Instant, Vec<(String, String, String)>)>> = Mutex::new(None);
+
+fn cached_apps() -> Vec<(String, String, String)> {
+    let mut guard = match APP_INDEX.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    };
+    if let Some((at, list)) = guard.as_ref() {
+        if at.elapsed() < Duration::from_secs(120) {
+            return list.clone();
+        }
+    }
+    let list = collect_apps();
+    *guard = Some((Instant::now(), list.clone()));
+    list
+}
+
+#[tauri::command]
+pub async fn search_apps(query: String) -> Vec<AppInfo> {
+    let needle = query.trim().to_lowercase();
+    if needle.is_empty() {
+        return Vec::new();
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut ranked: Vec<(u8, (String, String, String))> = cached_apps()
+            .into_iter()
+            .filter_map(|item| {
+                let lower = item.0.to_lowercase();
+                let rank = if lower.starts_with(&needle) {
+                    0
+                } else if lower.split_whitespace().any(|word| word.starts_with(&needle)) {
+                    1
+                } else if lower.contains(&needle) {
+                    2
+                } else {
+                    return None;
+                };
+                Some((rank, item))
+            })
+            .collect();
+        ranked.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1 .0.len().cmp(&b.1 .0.len())));
+        ranked.truncate(8);
+        ranked
+            .into_iter()
+            .map(|(_, (name, target, shortcut))| {
+                let icon = icon_for(&shortcut).or_else(|| {
+                    if target.is_empty() {
+                        None
+                    } else {
+                        icon_for(&target)
+                    }
+                });
+                AppInfo {
+                    name,
+                    path: shortcut,
                     icon,
                 }
             })

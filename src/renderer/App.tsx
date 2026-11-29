@@ -108,6 +108,10 @@ const App: React.FC = () => {
       useConfigStore.getState().setTaskbarState(state.fullscreen, state.desktopVisible);
     });
 
+    const removeDesktopState = window.electronAPI?.onDesktopState?.((state) => {
+      useConfigStore.getState().setDesktopVisible(state.desktopVisible);
+    });
+
     hydrateUpdater();
     const removeUpdaterStatus = window.electronAPI?.onUpdaterStatus?.((status) => {
       setUpdaterStatus(status);
@@ -124,6 +128,7 @@ const App: React.FC = () => {
       removeConfigSynced?.();
       removeToggleDock?.();
       removeTaskbarState?.();
+      removeDesktopState?.();
       removeUpdaterStatus?.();
     };
   }, [toggleWidgetLibrary, toggleSettings, openDokiiiApp, closeDokiiiApp, updateConfig, toggleDockHidden, closePopover, hydrateUpdater, setUpdaterStatus]);

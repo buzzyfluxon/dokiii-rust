@@ -251,6 +251,7 @@ export const DEFAULT_DOCK_CONFIG = {
   animationIntensity: 1.0,
   defaultMonitor: 0,
   showOnHover: false,
+  desktopOnly: false,
   replaceTaskbar: false,
   liveIcons: true,
   showIndicators: true,
