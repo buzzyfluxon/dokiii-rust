@@ -126,7 +126,7 @@ fn run(app: AppHandle) {
                     y: (cy - position.y) as f64 / scale,
                     down,
                 };
-                let _ = window.emit("dokiii://cursor", payload);
+                let _ = app.emit_to("main", "dokiii://cursor", payload);
             } else if moved {
                 state.js_hit.store(false, Ordering::Relaxed);
             }

@@ -187,7 +187,10 @@ export function installTauriBridge(): boolean {
     void call<void>('report_hit', { hit, info: debugHit ? describeHit(x, y) : null });
   };
 
+  const isMainWindow = (window as any).__DOKIII_WINDOW__ !== 'control-center';
+
   subscribe<CursorPayload>('dokiii://cursor', ({ x, y, down }) => {
+    if (!isMainWindow) return;
     const isDown = Boolean(down);
     window.dispatchEvent(new CustomEvent('dokiii:cursor', { detail: { x, y, down: isDown } }));
     const elapsed = performance.now() - lastTest;
