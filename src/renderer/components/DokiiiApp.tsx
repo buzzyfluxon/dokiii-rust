@@ -387,6 +387,8 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
             { type: 'date-day' as const, name: 'Date & Day', desc: 'Large date numeral with day label' },
             { type: 'system-controls' as const, name: 'System Controls', desc: 'Pill volume slider & audio toggles' },
             { type: 'quick-controls' as const, name: 'Quick Controls', desc: 'Glass brightness slider, Wi-Fi & Bluetooth' },
+            { type: 'focus-controls' as const, name: 'Focus Controls', desc: 'Focus, Airplane mode & screenshot' },
+            { type: 'focus-timer' as const, name: 'Focus Timer', desc: 'Ring timer with presets' },
             { type: 'system-monitor' as const, name: 'System Monitor', desc: 'Concentric 3-ring CPU, RAM, SSD' },
             { type: 'battery' as const, name: 'Battery', desc: 'Charge ring & laptop percentage' },
             { type: 'analog-clock' as const, name: 'Analog Clock', desc: 'Classic dark analog clock dial' },
@@ -627,6 +629,29 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
           <div
             className={`dokiii-toggle ${dock.searchHotkey !== false ? 'active' : ''}`}
             onClick={() => updateConfig({ searchHotkey: dock.searchHotkey === false })}
+          >
+            <div className="dokiii-toggle-handle" />
+          </div>
+        </div>
+      </div>
+
+      <div className="dokiii-card">
+        <span className="dokiii-card-title">Clipboard</span>
+
+        <div className="dokiii-row">
+          <div className="dokiii-row-label">
+            <span className="dokiii-row-name">Clipboard History</span>
+            <span className="dokiii-row-desc">
+              Keeps the last 25 things you copy, as text only, in memory next to Halo. Nothing is saved to disk or sent anywhere. It is cleared when you quit DOKIII or turn this off, and copies from password managers are skipped.
+            </span>
+          </div>
+          <div
+            className={`dokiii-toggle ${dock.clipboardHistory ? 'active' : ''}`}
+            onClick={() => {
+              const next = !dock.clipboardHistory;
+              updateConfig({ clipboardHistory: next });
+              window.electronAPI?.setClipboardHistory(next);
+            }}
           >
             <div className="dokiii-toggle-handle" />
           </div>

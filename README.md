@@ -40,12 +40,20 @@ Every version is on the [Releases page](https://github.com/buzzyfluxon/dokiii-ru
 
 ---
 
+## What's New in 2.3.6
+
+- **New Recycle Bin icons.** The dock's recycle bin now uses glass trash can artwork, empty or full of papers and app icons depending on what is in the bin.
+- **Focus Controls widget.** Control Center style glass tiles: **Focus** pauses notification banners, **Airplane mode** turns every radio off and brings them back as they were, and a **Screenshot** button starts a region snip.
+- **Focus Timer widget.** A ring timer with start, pause and reset, and 15, 25, 45 or 60 minute presets. It keeps an end time, so it stays correct after a restart, and it only updates once a second while it is running.
+
 ## What's New in 2.3.5
 
 - **New search.** The wide search box on the dock is now a small search icon. Click it, or press Alt + Space, to open a centered Spotlight-style search with big type, app icons and grouped results. Esc or a click outside closes it. The shortcut can be turned off in the Dock tab.
 - **Recycle Bin looks like macOS.** A frosted-glass trash can that shows paper when it has items. Right-click it to open or empty the bin.
 - **Halo shrinks when idle.** With nothing playing and no events, Halo is a small pinched capsule with just the logo instead of a wide bar. It opens up when music or an event arrives.
 - **Lighter dock animation.** The hover magnification now reads all icon positions once per frame instead of once per icon, only touches icons that actually changed, stops its loop when the cursor rests, and no longer re-renders the whole dock for the tooltip on every frame. The clock now ticks once a minute unless a clock face or seconds label is on screen.
+- **Clipboard history next to Halo.** A small clipboard button sits beside Halo. Click it to see your last 25 copied texts as cards, search them, click one to copy it again, or clear the list. It is off by default and turned on in the Dock tab. History stays in memory only, is cleared when you quit DOKIII or turn it off, and copies from password managers are skipped.
+- **Widgets stay behind windows.** With Replace Windows Taskbar on, desktop widgets no longer draw over your windows. The shape of every open window is cut out of the widget layer, so widgets look and behave as if they sit on the desktop behind your apps while the dock stays on top.
 - **Smoother Halo animation.** Opening, closing and switching states now use one smooth curve and animate only size, opacity and scale. The blur effects are gone, which is lighter on the CPU.
 
 ## What's New in 2.3.4

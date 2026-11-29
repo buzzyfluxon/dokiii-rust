@@ -23,6 +23,8 @@ import { PhotoCardWidget } from './PhotoCardWidget';
 import { MusicCardWidget } from './MusicCardWidget';
 import { AppIconWidget } from './AppIconWidget';
 import { QuickControlsWidget } from './QuickControlsWidget';
+import { FocusControlsWidget } from './FocusControlsWidget';
+import { FocusTimerWidget } from './FocusTimerWidget';
 
 export const renderDesktopWidgetContent = (
   item: DesktopWidgetItem,
@@ -49,6 +51,17 @@ export const renderDesktopWidgetContent = (
       return <MusicCardWidget width={dims.width} height={dims.height} data={item.data} />;
     case 'quick-controls':
       return <QuickControlsWidget width={dims.width} height={dims.height} />;
+    case 'focus-controls':
+      return <FocusControlsWidget width={dims.width} height={dims.height} />;
+    case 'focus-timer':
+      return (
+        <FocusTimerWidget
+          width={dims.width}
+          height={dims.height}
+          data={item.data}
+          onUpdateData={(patch) => onUpdateData(patch)}
+        />
+      );
     case 'app-icon':
       return <AppIconWidget width={dims.width} height={dims.height} label={item.customTitle} data={item.data} />;
     case 'world-clock':

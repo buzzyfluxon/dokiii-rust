@@ -7,6 +7,7 @@
   pointer-events: none;
   overflow: hidden;
   z-index: 10;
+  clip-path: var(--widgets-clip, none);
 }
 
 .desktop-widget-container {
@@ -45,7 +46,9 @@
   background: #16161a;
 }
 
-.desktop-widget-container.type-quick-controls {
+.desktop-widget-container.type-quick-controls,
+.desktop-widget-container.type-focus-controls,
+.desktop-widget-container.type-focus-timer {
   border-radius: 28px;
 }
 

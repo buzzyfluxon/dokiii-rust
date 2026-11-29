@@ -39,6 +39,8 @@ const TYPE_LABELS: Partial<Record<DesktopWidgetType, string>> = {
   'digital-clock': 'Digital Clock',
   'music-card': 'Music',
   'quick-controls': 'Quick Controls',
+  'focus-controls': 'Focus Controls',
+  'focus-timer': 'Focus Timer',
   'photo-card': 'Photo Card',
   'car-card': 'Photo',
 };

@@ -3,6 +3,7 @@
 mod apps;
 mod audio;
 mod bin;
+mod clipboard;
 mod commands;
 mod config;
 mod control_center;
@@ -68,6 +69,10 @@ fn main() {
             commands::set_auto_hide,
             taskbar::set_replace_taskbar,
             taskbar::set_desktop_dock_mode,
+            clipboard::set_clipboard_history,
+            clipboard::get_clipboard_history,
+            clipboard::copy_clipboard_item,
+            clipboard::clear_clipboard_history,
             apps::search_apps,
             hotkey::set_search_hotkey,
             process::open_target,
@@ -81,6 +86,9 @@ fn main() {
             quick_controls::get_quick_controls,
             quick_controls::set_brightness,
             quick_controls::set_radio,
+            quick_controls::get_focus_controls,
+            quick_controls::set_focus_mode,
+            quick_controls::set_airplane_mode,
             bin::recycle_bin_count,
             bin::recycle_bin_empty,
             startup::get_launch_on_startup,
@@ -129,6 +137,7 @@ fn main() {
             let _ = window.set_ignore_cursor_events(true);
             tray::create(&handle)?;
             taskbar::start_from_config(&handle);
+            clipboard::start_from_config(&handle);
             display::start_work_area_watcher(handle.clone());
             wallpaper::start_watcher(handle.clone());
             updater::start(handle.clone());

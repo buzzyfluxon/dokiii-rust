@@ -40,6 +40,8 @@ export const WIDGET_IDS = {
   PHOTO_CARD: 'photo-card',
   MUSIC_CARD: 'music-card',
   QUICK_CONTROLS: 'quick-controls',
+  FOCUS_CONTROLS: 'focus-controls',
+  FOCUS_TIMER: 'focus-timer',
 } as const;
 
 export type WidgetId = (typeof WIDGET_IDS)[keyof typeof WIDGET_IDS];
@@ -67,6 +69,8 @@ export type DesktopWidgetType =
   | 'photo-card'
   | 'music-card'
   | 'quick-controls'
+  | 'focus-controls'
+  | 'focus-timer'
   | 'app-icon';
 
 export const REMOVED_WIDGET_TYPES = ['polaroid', 'gallery', 'mood-board'];
@@ -86,6 +90,8 @@ export const DESKTOP_WIDGET_DEFAULT_DIMS: Partial<Record<DesktopWidgetType, { wi
   'photo-card': { width: 212, height: 110 },
   'music-card': { width: 212, height: 116 },
   'quick-controls': { width: 190, height: 190 },
+  'focus-controls': { width: 190, height: 190 },
+  'focus-timer': { width: 190, height: 190 },
   'app-icon': { width: 100, height: 116 },
 };
 
@@ -184,6 +190,8 @@ export const WIDGET_REGISTRY: WidgetDefinition[] = [
   { id: WIDGET_IDS.DIGITAL_CLOCK, name: 'Digital Clock Tile', category: 'time', icon: 'clock', defaultWidth: 'compact', description: 'Framed digital clock with a city label', placement: 'desktop' },
   { id: WIDGET_IDS.PHOTO_CARD, name: 'Photo Card', category: 'personal', icon: 'camera', defaultWidth: 'normal', description: 'Edge-to-edge photo, optional black and white. Double-click to change', placement: 'desktop', hidden: true },
   { id: WIDGET_IDS.QUICK_CONTROLS, name: 'Quick Controls', category: 'system', icon: 'settings', defaultWidth: 'compact', description: 'Glass brightness slider with Wi-Fi and Bluetooth toggles', placement: 'desktop' },
+  { id: WIDGET_IDS.FOCUS_CONTROLS, name: 'Focus Controls', category: 'system', icon: 'settings', defaultWidth: 'compact', description: 'Focus (pause notifications), Airplane mode and a screenshot button', placement: 'desktop' },
+  { id: WIDGET_IDS.FOCUS_TIMER, name: 'Focus Timer', category: 'time', icon: 'clock', defaultWidth: 'compact', description: 'A ring timer with start, pause, reset and 15, 25, 45 or 60 minute presets', placement: 'desktop' },
   { id: WIDGET_IDS.MUSIC_CARD, name: 'Music Card', category: 'media', icon: 'music', defaultWidth: 'normal', description: 'Now playing with play button and album strip', placement: 'desktop' },
 ];
 
@@ -253,6 +261,7 @@ export const DEFAULT_DOCK_CONFIG = {
   showOnHover: false,
   desktopOnly: false,
   showBattery: true,
+  clipboardHistory: false,
   searchHotkey: true,
   replaceTaskbar: false,
   liveIcons: true,

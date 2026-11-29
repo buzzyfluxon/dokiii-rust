@@ -12,6 +12,9 @@ export interface ElectronAPI {
   getAudioVolume(): Promise<{ volume: number; isMuted: boolean }>;
   setAudioVolume(volume: number): Promise<{ volume: number; isMuted: boolean }>;
   toggleAudioMute(): Promise<boolean>;
+  getFocusControls(): Promise<{ focus: boolean | null; airplane: boolean | null }>;
+  setFocusMode(on: boolean): Promise<boolean | null>;
+  setAirplaneMode(on: boolean): Promise<boolean | null>;
   getQuickControls(withBrightness?: boolean): Promise<{ brightness: number; wifi: boolean | null; bluetooth: boolean | null }>;
   setBrightness(value: number): Promise<number>;
   setRadio(kind: 'wifi' | 'bluetooth', on: boolean): Promise<boolean | null>;
@@ -29,6 +32,12 @@ export interface ElectronAPI {
   searchApps(query: string): Promise<AppInfo[]>;
   setDesktopDockMode(enabled: boolean): Promise<void>;
   onDesktopState(callback: (state: { desktopVisible: boolean }) => void): () => void;
+  onDesktopWindows(callback: (rects: number[][]) => void): () => void;
+  setClipboardHistory(enabled: boolean): Promise<void>;
+  getClipboardHistory(): Promise<{ id: number; preview: string; length: number; ts: number }[]>;
+  copyClipboardItem(id: number): Promise<boolean>;
+  clearClipboardHistory(): Promise<void>;
+  onClipboardChanged(callback: (items: { id: number; preview: string; length: number; ts: number }[]) => void): () => void;
   launchApp(appPath: string): Promise<void>;
   openPath(filePath: string): Promise<void>;
   openUrl(url: string): Promise<void>;
