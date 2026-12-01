@@ -15,6 +15,7 @@ import appIcon from '../assets/icon.png';
 import { isControlCenterWindow } from '../platform/windowKind';
 import { WidgetColorStudio } from './WidgetColorStudio';
 import AddAppModal from './AddAppModal';
+import MacIcon from './MacIcon';
 import './dokiii-app.css';
 
 export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => {
@@ -36,6 +37,7 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
     setDesktopWidgetSize,
     resetDesktopWidgetPositions,
     toggleDesktopWidgetsVisible,
+    removePinnedApp,
     launchOnStartup,
     setLaunchOnStartup,
   } = useConfigStore();
@@ -465,6 +467,22 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
             Add
           </button>
         </div>
+
+        {(dock.pinnedApps || []).length > 0 && (
+          <div className="dokiii-app-list">
+            {(dock.pinnedApps || []).map((app) => (
+              <div key={app.id} className="dokiii-app-item">
+                <div className="dokiii-app-icon">
+                  <MacIcon app={app} size={26} live={false} />
+                </div>
+                <span className="dokiii-app-name">{app.name}</span>
+                <button className="dokiii-btn danger dokiii-app-remove" onClick={() => removePinnedApp(app.id)}>
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <AddAppModal isOpen={isAddAppOpen} onClose={() => setIsAddAppOpen(false)} />
@@ -750,6 +768,7 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
     const halo = dock.halo || {
       enabled: true,
       displayMode: 'always',
+      overWindows: false,
       reducedMotion: false,
       showMusic: true,
       showSystemEvents: true,
@@ -797,6 +816,21 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
                   >
                     Show When Active
                   </button>
+                </div>
+              </div>
+
+              <div className="dokiii-row">
+                <div className="dokiii-row-label">
+                  <span className="dokiii-row-name">Show Over Windows</span>
+                  <span className="dokiii-row-desc">
+                    Keep Halo above your open apps. When off, Halo only shows on the desktop. This also keeps the dock above windows while Halo is on.
+                  </span>
+                </div>
+                <div
+                  className={`dokiii-toggle ${halo.overWindows ? 'active' : ''}`}
+                  onClick={() => updateConfig({ halo: { ...halo, overWindows: !halo.overWindows } })}
+                >
+                  <div className="dokiii-toggle-handle" />
                 </div>
               </div>
 

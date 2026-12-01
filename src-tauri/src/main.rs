@@ -108,6 +108,7 @@ fn main() {
             control_center::cc_toggle_maximize,
             control_center::cc_drag,
             snow::set_snow_front,
+            snow::set_halo_front,
             widgets_window::widgets_set_hit,
             widgets_window::widgets_set_focusable,
             snow::clear_snow,

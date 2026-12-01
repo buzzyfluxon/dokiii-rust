@@ -202,10 +202,10 @@ export const Dock: React.FC = () => {
     }
   };
 
-  const scheduleRelease = () => {
+  const scheduleRelease = (delay: number = 400) => {
     clearHideTimer();
     if (isAutoHideEnabled) {
-      hideTimer.current = setTimeout(releaseHover, 400);
+      hideTimer.current = setTimeout(releaseHover, delay);
     } else {
       releaseHover();
     }
@@ -216,6 +216,21 @@ export const Dock: React.FC = () => {
     setIsHovered(true);
     window.electronAPI?.setIgnoreMouseEvents(false);
   };
+
+  const edgeHandlers = useRef({ enter: () => {}, leave: (_delay?: number) => {} });
+  edgeHandlers.current = { enter: handleEdgePointerEnter, leave: scheduleRelease };
+
+  useEffect(() => {
+    if (!isAutoHideEnabled) return undefined;
+    const removeEdge = window.electronAPI?.onDockEdge?.((side) => {
+      if (side === position) {
+        edgeHandlers.current.enter();
+      } else {
+        edgeHandlers.current.leave(1200);
+      }
+    });
+    return () => removeEdge?.();
+  }, [isAutoHideEnabled, position]);
 
   const handleContainerPointerEnter = () => {
     handleEdgePointerEnter();
@@ -329,7 +344,7 @@ export const Dock: React.FC = () => {
         <div
           className={`dock-edge-trigger dock-edge-${position}`}
           onPointerEnter={handleEdgePointerEnter}
-          onPointerLeave={scheduleRelease}
+          onPointerLeave={() => scheduleRelease()}
         />
       )}
       <div

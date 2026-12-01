@@ -283,6 +283,7 @@ export const DEFAULT_DOCK_CONFIG = {
   halo: {
     enabled: false,
     displayMode: 'always' as 'always' | 'active',
+    overWindows: false,
     reducedMotion: false,
     showMusic: true,
     showSystemEvents: true,
@@ -320,6 +321,7 @@ export const DEFAULT_MUSIC_AMBIENT_CONFIG: MusicAmbientConfig = {
 export interface HaloConfig {
   enabled: boolean;
   displayMode: 'always' | 'active';
+  overWindows?: boolean;
   reducedMotion: boolean;
   showMusic: boolean;
   showSystemEvents: boolean;
@@ -330,6 +332,7 @@ export interface HaloConfig {
 export const DEFAULT_HALO_CONFIG: HaloConfig = {
   enabled: false,
   displayMode: 'always',
+  overWindows: false,
   reducedMotion: false,
   showMusic: true,
   showSystemEvents: true,

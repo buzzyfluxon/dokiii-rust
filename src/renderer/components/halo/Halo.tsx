@@ -58,6 +58,14 @@ const HaloSeekBar: React.FC<{ seekMedia: (position: number) => void }> = ({ seek
 export const Halo: React.FC = () => {
   useRenderProfile('Halo');
   const dock = useConfigStore((s) => s.dock);
+  const overWindows = Boolean(dock.halo?.enabled && dock.halo?.overWindows);
+
+  useEffect(() => {
+    void window.electronAPI?.setHaloFront?.(overWindows);
+    return () => {
+      void window.electronAPI?.setHaloFront?.(false);
+    };
+  }, [overWindows]);
   const halo = dock.halo;
   const isLiquidGlass = Boolean(dock.liquidGlassEnabled);
   const haloSample = useLiquidGlassStore((s) => s.getHaloSample());
@@ -334,7 +342,6 @@ export const Halo: React.FC = () => {
       );
     }
 
-    // Idle: nothing to say, so the pill stays a tiny capsule with just the logo.
     return null;
   };
 

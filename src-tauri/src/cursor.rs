@@ -56,7 +56,27 @@ struct Geometry {
     position: tauri::PhysicalPosition<i32>,
     size: tauri::PhysicalSize<u32>,
     scale: f64,
+    monitor: Option<(i32, i32, i32, i32)>,
     read_at: Instant,
+}
+
+fn edge_of(monitor: Option<(i32, i32, i32, i32)>, cx: i32, cy: i32) -> &'static str {
+    let (mx, my, mw, mh) = match monitor {
+        Some(rect) => rect,
+        None => return "",
+    };
+    if cx < mx || cy < my || cx >= mx + mw || cy >= my + mh {
+        return "";
+    }
+    if cy >= my + mh - 2 {
+        "bottom"
+    } else if cx <= mx + 1 {
+        "left"
+    } else if cx >= mx + mw - 2 {
+        "right"
+    } else {
+        ""
+    }
 }
 
 fn read_geometry(window: &tauri::WebviewWindow) -> Option<Geometry> {
@@ -65,6 +85,11 @@ fn read_geometry(window: &tauri::WebviewWindow) -> Option<Geometry> {
         position: window.outer_position().ok()?,
         size: window.inner_size().ok()?,
         scale: window.scale_factor().ok()?,
+        monitor: window.current_monitor().ok().flatten().map(|m| {
+            let position = m.position();
+            let size = m.size();
+            (position.x, position.y, size.width as i32, size.height as i32)
+        }),
         read_at: Instant::now(),
     })
 }
@@ -75,6 +100,7 @@ fn run(app: AppHandle) {
     let mut last_move = Instant::now();
     let mut capturing: Option<bool> = None;
     let mut geometry: Option<Geometry> = None;
+    let mut last_edge: &'static str = "";
 
     loop {
         let idle = last_move.elapsed() > Duration::from_millis(1500);
@@ -96,8 +122,8 @@ fn run(app: AppHandle) {
         if stale {
             geometry = read_geometry(&window);
         }
-        let (position, size, scale) = match geometry.as_ref() {
-            Some(g) if g.visible => (g.position, g.size, g.scale),
+        let (position, size, scale, monitor) = match geometry.as_ref() {
+            Some(g) if g.visible => (g.position, g.size, g.scale, g.monitor),
             _ => continue,
         };
         let (cx, cy) = match cursor_position() {
@@ -119,6 +145,11 @@ fn run(app: AppHandle) {
                 last = (cx, cy);
                 last_move = Instant::now();
                 crate::system::touch_activity();
+                let edge = edge_of(monitor, cx, cy);
+                if edge != last_edge {
+                    last_edge = edge;
+                    let _ = app.emit_to("main", "dock:edge", edge);
+                }
             }
             if inside {
                 let payload = CursorPayload {

@@ -129,6 +129,8 @@ export function installTauriBridge(): boolean {
     onWallpaperColorsUpdated: (callback) => subscribe('wallpaper:colors-updated', callback),
     setSnowActive: (active) => call<void>('set_snow_active', { active }),
     setSnowFront: (front) => call<void>('set_snow_front', { front }),
+    setHaloFront: (front) => call<void>('set_halo_front', { front }),
+    onDockEdge: (callback) => subscribe<string>('dock:edge', callback),
     clearSnow: () => call<void>('clear_snow'),
     onSnowClear: (callback) => subscribe('snow:clear', () => callback()),
     openControlCenter: (tab) => call<void>('open_control_center', { tab }),

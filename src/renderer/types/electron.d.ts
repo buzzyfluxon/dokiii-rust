@@ -94,6 +94,8 @@ export interface ElectronAPI {
   onWallpaperColorsUpdated(callback: (palette: WallpaperPalette) => void): () => void;
   setSnowActive(active: boolean): Promise<void>;
   setSnowFront(front: boolean): Promise<void>;
+  setHaloFront(front: boolean): Promise<void>;
+  onDockEdge(callback: (side: string) => void): () => void;
   clearSnow(): Promise<void>;
   onSnowClear(callback: () => void): () => void;
   openControlCenter(tab?: string): Promise<void>;

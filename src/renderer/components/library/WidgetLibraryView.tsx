@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useConfigStore } from '../../store/configStore';
 import { useWidgetStore } from '../../store/widgetStore';
 import { useLiquidGlassStore } from '../../store/liquidGlassStore';
@@ -13,6 +13,8 @@ import {
 } from '../../../shared/constants';
 import { PRESET_IMAGES } from '../../../shared/presetAssets';
 import { renderDesktopWidgetContent } from '../desktop-widgets/renderWidgetContent';
+import { LAZY_DOCK_WIDGETS } from '../../widgets/dockWidgetPreviews';
+import MacIcon from '../MacIcon';
 import { BASE_SIZE, FILL_TYPES, BARE_TYPES, MAX_TRANSPARENCY, widgetBackground } from '../../utils/widgetSurface';
 import {
   IconApps,
@@ -79,6 +81,7 @@ export const WidgetLibraryView: React.FC = () => {
   } = useConfigStore();
   const { enabledWidgets, toggleWidget } = useWidgetStore();
   const palette = useLiquidGlassStore((s) => s.palette);
+  const dockSample = useLiquidGlassStore((s) => s.getDockSample('bottom'));
 
   const [mode, setMode] = useState<Mode>('desktop');
   const [query, setQuery] = useState('');
@@ -228,18 +231,45 @@ export const WidgetLibraryView: React.FC = () => {
   };
 
   const renderDockPreview = (def: WidgetDefinition) => {
-    const Icon = iconFor(def.icon);
-    const neighbours = [IconApps, IconSearch, IconDownload];
+    const Widget = LAZY_DOCK_WIDGETS[def.id];
+    const apps = (dock.pinnedApps || []).slice(0, 4);
+    const glass = dock.liquidGlassEnabled ? dockSample : null;
+    const size = dock.size || 64;
     return (
-      <div className="wlv-dock-mock">
-        {neighbours.map((N, i) => (
-          <div key={i} className="wlv-dock-tile">
-            <N size={22} />
+      <div className="wlv-live-dock-wrap">
+        <div
+          className="dock-container macos-dock-style dock-bottom wlv-live-dock"
+          style={{
+            position: 'relative',
+            left: 'auto',
+            bottom: 'auto',
+            transform: 'none',
+            animation: 'none',
+            opacity: 1,
+            height: `${size + 8}px`,
+            borderRadius: `${dock.cornerRadius || 22}px`,
+            backdropFilter: `blur(${dock.blur || 50}px) saturate(180%)`,
+            WebkitBackdropFilter: `blur(${dock.blur || 50}px) saturate(180%)`,
+            ...(glass ? { background: glass.bgRgba, borderColor: glass.borderColor, boxShadow: glass.boxShadow } : {}),
+          }}
+        >
+          {apps.map((app) => (
+            <div key={app.id} className="macos-app-slot">
+              <div className="macos-icon-wrapper">
+                <MacIcon app={app} size={Math.round(size * 0.72)} live={false} />
+              </div>
+            </div>
+          ))}
+          {apps.length > 0 && <div className="widget-separator macos-separator" />}
+          <div className="widget-slot">
+            <div className="widget-capsule">
+              {Widget ? (
+                <Suspense fallback={null}>
+                  <Widget />
+                </Suspense>
+              ) : null}
+            </div>
           </div>
-        ))}
-        <div className="wlv-dock-tile wlv-dock-tile-active">
-          <Icon size={22} />
-          <span className="wlv-dock-label">{def.name}</span>
         </div>
       </div>
     );
