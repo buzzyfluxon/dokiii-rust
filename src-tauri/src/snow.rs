@@ -164,69 +164,6 @@ fn subtract(spans: Vec<(f64, f64)>, from: f64, to: f64) -> Vec<(f64, f64)> {
     out
 }
 
-fn rect_minus(r: Rect, cut: Rect) -> Vec<Rect> {
-    if cut.right <= r.left || cut.left >= r.right || cut.bottom <= r.top || cut.top >= r.bottom {
-        return vec![r];
-    }
-    let mut out = Vec::new();
-    if cut.top > r.top {
-        out.push(Rect { left: r.left, top: r.top, right: r.right, bottom: cut.top });
-    }
-    if cut.bottom < r.bottom {
-        out.push(Rect { left: r.left, top: cut.bottom, right: r.right, bottom: r.bottom });
-    }
-    let top = r.top.max(cut.top);
-    let bottom = r.bottom.min(cut.bottom);
-    if cut.left > r.left {
-        out.push(Rect { left: r.left, top, right: cut.left, bottom });
-    }
-    if cut.right < r.right {
-        out.push(Rect { left: cut.right, top, right: r.right, bottom });
-    }
-    out
-}
-
-pub fn window_rects(app: &AppHandle) -> Vec<[i32; 4]> {
-    let window = match app.get_webview_window("main") {
-        Some(window) => window,
-        None => return Vec::new(),
-    };
-    let (position, size, scale) = match (window.outer_position(), window.inner_size(), window.scale_factor()) {
-        (Ok(position), Ok(size), Ok(scale)) => (position, size, scale),
-        _ => return Vec::new(),
-    };
-    let width = size.width as f64 / scale;
-    let height = size.height as f64 / scale;
-    let mut pieces: Vec<Rect> = Vec::new();
-    for tracked in list_windows() {
-        let clipped = Rect {
-            left: ((tracked.rect.left - position.x as f64) / scale).max(0.0),
-            top: ((tracked.rect.top - position.y as f64) / scale).max(0.0),
-            right: ((tracked.rect.right - position.x as f64) / scale).min(width),
-            bottom: ((tracked.rect.bottom - position.y as f64) / scale).min(height),
-        };
-        if clipped.right - clipped.left <= 1.0 || clipped.bottom - clipped.top <= 1.0 {
-            continue;
-        }
-        let mut remaining = vec![clipped];
-        for existing in &pieces {
-            let mut next = Vec::new();
-            for piece in remaining {
-                next.extend(rect_minus(piece, *existing));
-            }
-            remaining = next;
-            if remaining.is_empty() {
-                break;
-            }
-        }
-        pieces.extend(remaining);
-    }
-    pieces
-        .into_iter()
-        .map(|r| [r.left.round() as i32, r.top.round() as i32, r.right.round() as i32, r.bottom.round() as i32])
-        .collect()
-}
-
 pub fn desktop_visible(app: &AppHandle) -> bool {
     compute(app).visible
 }

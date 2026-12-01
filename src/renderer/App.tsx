@@ -6,13 +6,13 @@ import { useUpdaterStore } from './store/updaterStore';
 import Dock from './components/Dock';
 import WidgetLibrary from './components/WidgetLibrary';
 import Settings from './components/Settings';
-import { DesktopWidgetsLayer } from './components/desktop-widgets/DesktopWidgetsLayer';
 import { DokiiiApp } from './components/DokiiiApp';
 import Halo from './components/halo/Halo';
 import SpotlightSearch, { SPOTLIGHT_ID } from './components/SpotlightSearch';
 import MusicAmbient from './components/ambient/MusicAmbient';
 import ClipboardStrip from './components/ClipboardStrip';
 import SnowLayer from './components/snow/SnowLayer';
+import WidgetSnowAnchors from './components/snow/WidgetSnowAnchors';
 import UpdateNotification from './components/updater/UpdateNotification';
 import { useApplyPerformance } from './hooks/usePerformance';
 import Notice from './components/Notice';
@@ -79,7 +79,6 @@ const App: React.FC = () => {
     initLiquidGlass();
   }, [initWidget, initConfig, initLiquidGlass]);
 
-  // Alt+Space (when enabled) toggles the Spotlight search.
   useEffect(() => {
     window.electronAPI?.setSearchHotkey?.(searchHotkey);
   }, [searchHotkey]);
@@ -130,16 +129,6 @@ const App: React.FC = () => {
       useConfigStore.getState().setTaskbarState(state.fullscreen, state.desktopVisible);
     });
 
-    const removeDesktopWindows = window.electronAPI?.onDesktopWindows?.((rects) => {
-      if (!rects.length) {
-        document.documentElement.style.removeProperty('--widgets-clip');
-        return;
-      }
-      const holes = rects.map(([l, t, r, b]) => `M${l} ${t}H${r}V${b}H${l}Z`).join('');
-      const outline = `M0 0H${window.innerWidth}V${window.innerHeight}H0Z`;
-      document.documentElement.style.setProperty('--widgets-clip', `path(evenodd, '${outline}${holes}')`);
-    });
-
     const removeDesktopState = window.electronAPI?.onDesktopState?.((state) => {
       useConfigStore.getState().setDesktopVisible(state.desktopVisible);
     });
@@ -161,8 +150,6 @@ const App: React.FC = () => {
       removeToggleDock?.();
       removeTaskbarState?.();
       removeDesktopState?.();
-      removeDesktopWindows?.();
-      document.documentElement.style.removeProperty('--widgets-clip');
       removeUpdaterStatus?.();
     };
   }, [toggleWidgetLibrary, toggleSettings, openDokiiiApp, closeDokiiiApp, updateConfig, toggleDockHidden, closePopover, hydrateUpdater, setUpdaterStatus]);
@@ -201,7 +188,7 @@ const App: React.FC = () => {
       >
         {!isDokiiiAppOpen && (!hideOverlays || clipboardOn) && <Halo />}
         {!isDokiiiAppOpen && <ClipboardStrip />}
-        {!isDokiiiAppOpen && <DesktopWidgetsLayer />}
+        {!isDokiiiAppOpen && <WidgetSnowAnchors />}
         {!isDokiiiAppOpen && !hideOverlays && <MusicAmbient />}
         {!isDokiiiAppOpen && <Dock />}
         {!isDokiiiAppOpen && <SnowLayer />}

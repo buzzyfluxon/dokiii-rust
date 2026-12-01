@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { DesktopWidgetItem } from '../../../shared/constants';
 import { WorldClockWidget } from './WorldClockWidget';
 import { DateDayWidget } from './DateDayWidget';
@@ -20,11 +20,12 @@ import { WeatherWidget } from './WeatherWidget';
 import { BigDateWidget } from './BigDateWidget';
 import { DigitalClockWidget } from './DigitalClockWidget';
 import { PhotoCardWidget } from './PhotoCardWidget';
-import { MusicCardWidget } from './MusicCardWidget';
 import { AppIconWidget } from './AppIconWidget';
 import { QuickControlsWidget } from './QuickControlsWidget';
 import { FocusControlsWidget } from './FocusControlsWidget';
 import { FocusTimerWidget } from './FocusTimerWidget';
+
+const MusicCardWidget = React.lazy(() => import('./MusicCardWidget'));
 
 export const renderDesktopWidgetContent = (
   item: DesktopWidgetItem,
@@ -48,7 +49,11 @@ export const renderDesktopWidgetContent = (
     case 'photo-card':
       return <PhotoCardWidget width={dims.width} height={dims.height} data={item.data} />;
     case 'music-card':
-      return <MusicCardWidget width={dims.width} height={dims.height} data={item.data} />;
+      return (
+        <Suspense fallback={null}>
+          <MusicCardWidget width={dims.width} height={dims.height} data={item.data} />
+        </Suspense>
+      );
     case 'quick-controls':
       return <QuickControlsWidget width={dims.width} height={dims.height} />;
     case 'focus-controls':

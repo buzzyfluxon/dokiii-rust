@@ -47,6 +47,7 @@ pub fn config_save(
             let _ = app.emit_to(label.as_str(), "config:synced", ());
         }
     }
+    crate::widgets_window::sync(&app);
     result
 }
 
@@ -56,8 +57,6 @@ pub struct DesktopSize {
     height: f64,
 }
 
-/// Size of the transparent desktop layer in CSS pixels. The Control Center window has its own,
-/// much smaller size, so it asks for this when it needs to place a widget on the real desktop.
 #[tauri::command]
 pub fn get_desktop_size(app: AppHandle) -> Option<DesktopSize> {
     let window = app.get_webview_window("main")?;
@@ -69,7 +68,6 @@ pub fn get_desktop_size(app: AppHandle) -> Option<DesktopSize> {
     })
 }
 
-/// Hands unused memory of the app and its WebView processes back to Windows.
 #[tauri::command]
 pub fn trim_memory() {
     crate::system::trim_soon(600);

@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use serde::Serialize;
 use serde_json::{json, Map, Value};
@@ -225,9 +225,7 @@ fn refit_later(app: &AppHandle) {
         .name("dokiii-taskbar-fit".into())
         .spawn(move || {
             std::thread::sleep(Duration::from_millis(500));
-            if let Some(window) = app.get_webview_window("main") {
-                crate::display::fit_window_to_work_area(&app, &window);
-            }
+            crate::display::fit_all(&app);
             crate::cursor::resync();
         });
 }
@@ -274,23 +272,6 @@ fn run(app: AppHandle, generation: u64) {
     }
 }
 
-fn run_occlusion(app: AppHandle, generation: u64) {
-    let mut last: Vec<[i32; 4]> = Vec::new();
-    let mut last_change = Instant::now();
-    let mut first = true;
-    while ENABLED.load(Ordering::Relaxed) && GENERATION.load(Ordering::Relaxed) == generation {
-        let rects = crate::snow::window_rects(&app);
-        if first || rects != last {
-            let _ = app.emit_to("main", "desktop:windows", rects.clone());
-            last = rects;
-            last_change = Instant::now();
-            first = false;
-        }
-        let delay = if last_change.elapsed() < Duration::from_millis(1500) { 16 } else { 250 };
-        std::thread::sleep(Duration::from_millis(delay));
-    }
-}
-
 pub fn set_enabled(app: &AppHandle, enabled: bool) {
     if enabled == ENABLED.load(Ordering::Relaxed) {
         return;
@@ -309,7 +290,6 @@ pub fn set_enabled(app: &AppHandle, enabled: bool) {
                 desktop_visible: true,
             },
         );
-        let _ = app.emit_to("main", "desktop:windows", Vec::<[i32; 4]>::new());
         refit_later(app);
         return;
     }
@@ -329,10 +309,6 @@ pub fn set_enabled(app: &AppHandle, enabled: bool) {
     let _ = std::thread::Builder::new()
         .name("dokiii-taskbar".into())
         .spawn(move || run(worker, generation));
-    let occluder = app.clone();
-    let _ = std::thread::Builder::new()
-        .name("dokiii-occlusion".into())
-        .spawn(move || run_occlusion(occluder, generation));
     refit_later(app);
 }
 

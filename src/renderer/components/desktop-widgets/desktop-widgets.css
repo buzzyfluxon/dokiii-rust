@@ -7,7 +7,6 @@
   pointer-events: none;
   overflow: hidden;
   z-index: 10;
-  clip-path: var(--widgets-clip, none);
 }
 
 .desktop-widget-container {
@@ -305,7 +304,6 @@
   background: #0a84ff;
   color: #ffffff;
 }
-/* Color tint: an overlay above the glass surface, so blur, border and highlights stay intact */
 .desktop-widget-container.has-tint::before {
   content: '';
   position: absolute;

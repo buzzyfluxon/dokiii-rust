@@ -172,3 +172,14 @@
   transition: opacity 380ms cubic-bezier(0.32, 0.72, 0, 1), filter 380ms cubic-bezier(0.32, 0.72, 0, 1);
   pointer-events: none;
 }
+
+.snow-anchors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.snow-anchor {
+  position: absolute;
+}

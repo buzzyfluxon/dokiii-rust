@@ -9,10 +9,10 @@ import {
   DesktopWidgetSize,
   WidgetProfile,
   DEFAULT_PROFILES,
-  PRESET_PROFILES,
   DEFAULT_DESKTOP_WIDGETS,
   DESKTOP_WIDGET_DEFAULT_DIMS,
   REMOVED_WIDGET_TYPES,
+  REMOVED_PROFILE_ID,
 } from '../../shared/constants';
 import { useWidgetStore } from './widgetStore';
 import { findFreeSpot, fitWidgetResize, getDockReservedRect } from '../utils/widgetPlacement';
@@ -77,8 +77,6 @@ interface ConfigState {
 
 let noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
-// The desktop layer lives in the main window. The Control Center is a separate, smaller window, so
-// widgets must be placed against the main window's size and never against the Control Center's own.
 let cachedDesktop: { width: number; height: number } | null = null;
 
 const desktopSize = (): { width: number; height: number } => {
@@ -427,39 +425,57 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
     } catch (_) {}
     try {
       const config = await window.electronAPI.getConfig();
-      const baseProfiles =
+      const savedProfiles =
         config?.profiles && config.profiles.length > 0 ? config.profiles : DEFAULT_PROFILES;
-      const seededIds: string[] = (config as any)?.seededPresets || [];
-      const missingPresets = PRESET_PROFILES.filter(
-        (preset) => !seededIds.includes(preset.id) && !baseProfiles.some((p) => p.id === preset.id)
-      );
-      const mergedProfiles = missingPresets.length ? [...baseProfiles, ...missingPresets] : baseProfiles;
-      const loadedProfiles = mergedProfiles.map((p) => ({
+      const withoutIpad = savedProfiles.filter((p) => p.id !== REMOVED_PROFILE_ID);
+      const baseProfiles = withoutIpad.length > 0 ? withoutIpad : DEFAULT_PROFILES;
+      const loadedProfiles = baseProfiles.map((p) => ({
         ...p,
         desktopWidgets: (p.desktopWidgets || []).filter((w) => !REMOVED_WIDGET_TYPES.includes(w.type)),
       }));
-      if (missingPresets.length || seededIds.length === 0) {
-        const nextSeeded = Array.from(new Set([...seededIds, ...PRESET_PROFILES.map((p) => p.id)]));
+      if (withoutIpad.length !== savedProfiles.length) {
         try {
-          window.electronAPI.saveConfig({ profiles: loadedProfiles, seededPresets: nextSeeded } as any);
+          window.electronAPI.saveConfig({ profiles: loadedProfiles } as any);
         } catch (_) {}
       }
-      const loadedActiveId =
+      const requestedActiveId =
         config?.activeProfileId || (config?.dock as any)?.activeProfileId || 'default';
+      const loadedActiveId = loadedProfiles.some((p) => p.id === requestedActiveId)
+        ? requestedActiveId
+        : loadedProfiles[0].id;
+      const fallbackProfile =
+        requestedActiveId === REMOVED_PROFILE_ID
+          ? loadedProfiles.find((p) => p.id === loadedActiveId)
+          : undefined;
       if (config?.dock) {
+        const dockConfig = {
+          ...DEFAULT_DOCK_CONFIG,
+          ...config.dock,
+          pinnedApps: config.dock.pinnedApps || DEFAULT_DOCK_CONFIG.pinnedApps,
+          desktopWidgets: (config.dock.desktopWidgets || DEFAULT_DESKTOP_WIDGETS).filter(
+            (w: { type: string }) => !REMOVED_WIDGET_TYPES.includes(w.type)
+          ),
+        };
+        if (fallbackProfile) {
+          dockConfig.pinnedApps = fallbackProfile.pinnedApps;
+          dockConfig.desktopWidgets = fallbackProfile.desktopWidgets;
+        }
         set({
-          dock: {
-            ...DEFAULT_DOCK_CONFIG,
-            ...config.dock,
-            pinnedApps: config.dock.pinnedApps || DEFAULT_DOCK_CONFIG.pinnedApps,
-            desktopWidgets: (config.dock.desktopWidgets || DEFAULT_DESKTOP_WIDGETS).filter(
-              (w: { type: string }) => !REMOVED_WIDGET_TYPES.includes(w.type)
-            ),
-          },
+          dock: dockConfig,
           profiles: loadedProfiles,
           activeProfileId: loadedActiveId,
           initialized: true,
         });
+        if (fallbackProfile) {
+          useWidgetStore.getState().setEnabledWidgets(fallbackProfile.dockWidgets);
+          try {
+            window.electronAPI.saveConfig({
+              dock: dockConfig,
+              profiles: loadedProfiles,
+              activeProfileId: loadedActiveId,
+            });
+          } catch (_) {}
+        }
       } else {
         set({
           profiles: loadedProfiles,

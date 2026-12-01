@@ -52,6 +52,14 @@ pub fn fit_window_to_work_area(app: &AppHandle, window: &WebviewWindow) {
     }
 }
 
+pub fn fit_all(app: &AppHandle) {
+    for label in ["main", "widgets"] {
+        if let Some(window) = app.get_webview_window(label) {
+            fit_window_to_work_area(app, &window);
+        }
+    }
+}
+
 pub fn start_work_area_watcher(app: AppHandle) {
     let _ = std::thread::Builder::new()
         .name("dokiii-work-area".into())
@@ -61,9 +69,7 @@ pub fn start_work_area_watcher(app: AppHandle) {
                 std::thread::sleep(Duration::from_millis(1500));
                 let current = target_area(&app);
                 if current != last {
-                    if let Some(window) = app.get_webview_window("main") {
-                        fit_window_to_work_area(&app, &window);
-                    }
+                    fit_all(&app);
                     last = current;
                 }
             }

@@ -8,3 +8,13 @@ export const isControlCenterWindow = (): boolean => {
     return false;
   }
 };
+
+export const isWidgetsWindow = (): boolean => {
+  try {
+    if ((window as any).__DOKIII_WINDOW__ === 'widgets') return true;
+    const label = (window as any).__TAURI_INTERNALS__?.metadata?.currentWindow?.label;
+    return label === 'widgets';
+  } catch (_) {
+    return false;
+  }
+};

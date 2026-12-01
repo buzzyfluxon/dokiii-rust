@@ -205,7 +205,7 @@ export const Dock: React.FC = () => {
   const scheduleRelease = () => {
     clearHideTimer();
     if (isAutoHideEnabled) {
-      hideTimer.current = setTimeout(releaseHover, 250);
+      hideTimer.current = setTimeout(releaseHover, 400);
     } else {
       releaseHover();
     }

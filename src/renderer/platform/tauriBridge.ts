@@ -81,7 +81,8 @@ export function installTauriBridge(): boolean {
     searchApps: (query) => call('search_apps', { query }),
     setDesktopDockMode: (enabled) => call<void>('set_desktop_dock_mode', { enabled }),
     onDesktopState: (callback) => subscribe<{ desktopVisible: boolean }>('desktop:state', callback),
-    onDesktopWindows: (callback) => subscribe<number[][]>('desktop:windows', callback),
+    setWidgetsHit: (rects, all) => call<void>('widgets_set_hit', { rects, all }),
+    setWidgetsFocusable: (on) => call<void>('widgets_set_focusable', { on }),
     setClipboardHistory: (enabled) => call<void>('set_clipboard_history', { enabled }),
     getClipboardHistory: () => call('get_clipboard_history'),
     copyClipboardItem: (id) => call<boolean>('copy_clipboard_item', { id }),
@@ -202,7 +203,7 @@ export function installTauriBridge(): boolean {
     void call<void>('report_hit', { hit, info: debugHit ? describeHit(x, y) : null });
   };
 
-  const isMainWindow = (window as any).__DOKIII_WINDOW__ !== 'control-center';
+  const isMainWindow = !(window as any).__DOKIII_WINDOW__;
 
   subscribe<CursorPayload>('dokiii://cursor', ({ x, y, down }) => {
     if (!isMainWindow) return;

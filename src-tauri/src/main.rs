@@ -29,6 +29,7 @@ mod taskbar;
 mod tray;
 mod updater;
 mod wallpaper;
+mod widgets_window;
 
 use std::sync::atomic::Ordering;
 
@@ -107,6 +108,8 @@ fn main() {
             control_center::cc_toggle_maximize,
             control_center::cc_drag,
             snow::set_snow_front,
+            widgets_window::widgets_set_hit,
+            widgets_window::widgets_set_focusable,
             snow::clear_snow,
             media::get_media_info,
             media::media_control,
@@ -137,6 +140,7 @@ fn main() {
             let _ = window.set_ignore_cursor_events(true);
             tray::create(&handle)?;
             taskbar::start_from_config(&handle);
+            widgets_window::sync(&handle);
             clipboard::start_from_config(&handle);
             display::start_work_area_watcher(handle.clone());
             wallpaper::start_watcher(handle.clone());
@@ -170,9 +174,7 @@ fn main() {
             }
             WindowEvent::ScaleFactorChanged { .. } => {
                 let app = window.app_handle();
-                if let Some(main) = app.get_webview_window("main") {
-                    display::fit_window_to_work_area(app, &main);
-                }
+                display::fit_all(app);
             }
             _ => {}
         })

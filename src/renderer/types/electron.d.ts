@@ -32,7 +32,8 @@ export interface ElectronAPI {
   searchApps(query: string): Promise<AppInfo[]>;
   setDesktopDockMode(enabled: boolean): Promise<void>;
   onDesktopState(callback: (state: { desktopVisible: boolean }) => void): () => void;
-  onDesktopWindows(callback: (rects: number[][]) => void): () => void;
+  setWidgetsHit(rects: number[][], all: boolean): Promise<void>;
+  setWidgetsFocusable(on: boolean): Promise<void>;
   setClipboardHistory(enabled: boolean): Promise<void>;
   getClipboardHistory(): Promise<{ id: number; preview: string; length: number; ts: number }[]>;
   copyClipboardItem(id: number): Promise<boolean>;

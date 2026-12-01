@@ -69,6 +69,8 @@ export const DesktopWidgetsLayer: React.FC = () => {
   const [promptInput, setPromptInput] = useState('');
   const downPoint = useRef<{ x: number; y: number } | null>(null);
   const lastTap = useRef<{ id: string; time: number } | null>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const lastHit = useRef('');
 
   const widgets = dock.desktopWidgets || [];
   const isVisible = dock.desktopWidgetsVisible !== false;
@@ -431,10 +433,35 @@ export const DesktopWidgetsLayer: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (activeDragId || activeResize) return;
+    const layer = layerRef.current;
+    const rects: number[][] = [];
+    if (layer) {
+      layer.querySelectorAll<HTMLElement>('.desktop-widget-container').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        rects.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]);
+      });
+    }
+    const all = Boolean(contextMenu || editPrompt);
+    const key = JSON.stringify([rects, all]);
+    if (key === lastHit.current) return;
+    lastHit.current = key;
+    void window.electronAPI?.setWidgetsHit?.(rects, all);
+  });
+
+  const editing = Boolean(editPrompt);
+  useEffect(() => {
+    void window.electronAPI?.setWidgetsFocusable?.(editing);
+    return () => {
+      void window.electronAPI?.setWidgetsFocusable?.(false);
+    };
+  }, [editing]);
+
   if (!isVisible) return null;
 
   return (
-    <div className="desktop-widgets-layer">
+    <div ref={layerRef} className="desktop-widgets-layer">
       {widgets.map((item) => {
         const pos = positions[item.id] || {
           x: item.x < 0 ? window.innerWidth + item.x : item.x,

@@ -681,7 +681,7 @@ export class SnowEngine {
 
   private refreshDomList() {
     this.domEls = Array.from(
-      document.querySelectorAll<HTMLElement>('.dock-container, .desktop-widget-container:not(.is-bare)')
+      document.querySelectorAll<HTMLElement>('.dock-container, .snow-anchor')
     );
   }
 

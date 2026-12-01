@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Permissions for the DOKIII overlay window",
-  "windows": ["main", "control-center"],
+  "windows": ["main", "control-center", "widgets"],
   "permissions": ["core:default"]
 }
