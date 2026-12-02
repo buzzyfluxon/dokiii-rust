@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useConfigStore } from '../../store/configStore';
-import { useLiquidGlassStore } from '../../store/liquidGlassStore';
 import { useMediaStore } from '../../store/mediaStore';
 import { useRenderProfile } from '../../profile';
 import { useRefreshMultiplier } from '../../hooks/usePerformance';
@@ -68,8 +67,6 @@ export const Halo: React.FC = () => {
     };
   }, [overWindows]);
   const halo = dock.halo;
-  const isLiquidGlass = Boolean(dock.liquidGlassEnabled);
-  const haloSample = useLiquidGlassStore((s) => s.getHaloSample());
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [renderExpanded, setRenderExpanded] = useState(false);
@@ -77,7 +74,12 @@ export const Halo: React.FC = () => {
   const [tab, setTab] = useState<'music' | 'clipboard'>('music');
   const clipboardOn = useConfigStore((s) => Boolean(s.dock.clipboardHistory));
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const collapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchFocused = useRef(false);
+  const isExpandedRef = useRef(false);
+  const expandRef = useRef<() => void>(() => {});
+  const lastCursorAt = useRef(0);
+  isExpandedRef.current = isExpanded;
   const mediaInfo = useMediaStore((s) => s.mediaInfo);
   const controlMedia = useMediaStore((s) => s.controlMedia);
   const seekMedia = useMediaStore((s) => s.seekMedia);
@@ -251,12 +253,48 @@ export const Halo: React.FC = () => {
     };
   }, [isExpanded]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const onCursor = (e: Event) => {
+      lastCursorAt.current = performance.now();
+      const el = haloRef.current;
+      if (!el || el.classList.contains('hidden')) return;
+      const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+      const open = isExpandedRef.current;
+      if (!open && y > 320) return;
+      const r = el.getBoundingClientRect();
+      const padX = open ? 14 : 10;
+      const inside = x >= r.left - padX && x <= r.right + padX && y >= 0 && y <= r.bottom + (open ? 14 : 4);
+      if (inside) {
+        if (collapseTimer.current) {
+          clearTimeout(collapseTimer.current);
+          collapseTimer.current = null;
+        }
+        if (!open && !hoverTimer.current) {
+          hoverTimer.current = setTimeout(() => {
+            hoverTimer.current = null;
+            expandRef.current();
+          }, 70);
+        }
+      } else {
+        if (hoverTimer.current) {
+          clearTimeout(hoverTimer.current);
+          hoverTimer.current = null;
+        }
+        if (open && !collapseTimer.current) {
+          collapseTimer.current = setTimeout(() => {
+            collapseTimer.current = null;
+            if (!searchFocused.current) setIsExpanded(false);
+          }, 260);
+        }
+      }
+    };
+    window.addEventListener('dokiii:cursor', onCursor);
+    return () => {
+      window.removeEventListener('dokiii:cursor', onCursor);
       if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    },
-    []
-  );
+      if (collapseTimer.current) clearTimeout(collapseTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isExpanded) return undefined;
@@ -277,38 +315,29 @@ export const Halo: React.FC = () => {
     musicEnabled && !clipboardOn && halo.displayMode === 'active' && !hasActiveEvent && !isExpanded;
   const activeTab: 'music' | 'clipboard' = !clipboardOn ? 'music' : !musicEnabled ? 'clipboard' : tab;
 
-  const clearHoverTimer = () => {
-    if (hoverTimer.current) {
-      clearTimeout(hoverTimer.current);
-      hoverTimer.current = null;
-    }
-  };
-
   const expand = () => {
     setTab(!clipboardOn || hasMedia ? 'music' : 'clipboard');
     setIsExpanded(true);
   };
+  expandRef.current = expand;
 
   const handlePointerEnter = () => {
     window.electronAPI?.setIgnoreMouseEvents(false);
-    clearHoverTimer();
-    if (!isExpanded) hoverTimer.current = setTimeout(expand, 140);
   };
 
   const handlePointerLeave = () => {
-    clearHoverTimer();
-    if (isExpanded) {
-      hoverTimer.current = setTimeout(() => {
-        if (!searchFocused.current) setIsExpanded(false);
-      }, 320);
-    } else {
+    if (!isExpanded) {
       window.electronAPI?.setIgnoreMouseEvents(true, true);
+      return;
     }
+    setTimeout(() => {
+      const stale = performance.now() - lastCursorAt.current > 400;
+      if (stale && isExpandedRef.current && !searchFocused.current) setIsExpanded(false);
+    }, 500);
   };
 
   const handlePillClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    clearHoverTimer();
     if (!isExpanded) expand();
   };
 
@@ -491,29 +520,18 @@ export const Halo: React.FC = () => {
     <div
       ref={haloRef}
       className={`halo-root halo-notch${shouldHide ? ' hidden' : ''}${halo.reducedMotion ? ' reduced-motion' : ''}`}
+      style={{ ['--halo-scale' as string]: (halo.size ?? 100) / 100 }}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >
       <div
-        className={`halo-pill ${getPillStateClass()}${isLiquidGlass ? ' liquid-glass-active' : ''}`}
+        className={`halo-pill ${getPillStateClass()}`}
         onClick={handlePillClick}
-        style={
-          isLiquidGlass && haloSample
-            ? {
-                background: haloSample.bgRgba,
-                borderColor: haloSample.borderColor,
-                boxShadow: haloSample.boxShadow,
-              }
-            : undefined
-        }
       >
         {renderExpanded ? (
           <div className={`halo-exp-wrap${leaving ? ' leaving' : ''}`}>{renderExpandedContent()}</div>
         ) : (
           <div className="halo-compact-wrap" key={getPillStateClass()}>
-            <div className="halo-logo">
-              <img src={dokiiiLogo} alt="DOKIII" draggable={false} />
-            </div>
             {renderCompactContent()}
           </div>
         )}

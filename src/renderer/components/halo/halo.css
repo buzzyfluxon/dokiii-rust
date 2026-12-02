@@ -2,109 +2,74 @@
   position: fixed;
   top: 0;
   left: 50%;
-  transform: translateX(-50%);
   z-index: 9995;
   user-select: none;
   pointer-events: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(-50%) scale(var(--halo-scale, 1));
+  transform-origin: 50% 0;
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .halo-root.hidden {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%) translateY(-100%);
+  transform: translateX(-50%) translateY(-100%) scale(var(--halo-scale, 1));
 }
 
 .halo-pill {
-  background: rgba(0, 0, 0, 0.96);
-  backdrop-filter: blur(40px) saturate(190%);
-  -webkit-backdrop-filter: blur(40px) saturate(190%);
-  border: 0.5px solid rgba(255, 255, 255, 0.12);
-  border-top: none;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  border-radius: 0 0 20px 20px;
-  color: #ffffff;
-  cursor: pointer;
+  --halo-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  position: relative;
   display: flex;
   align-items: center;
-  overflow: hidden;
+  justify-content: center;
   box-sizing: border-box;
-  --halo-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  transition: width 460ms var(--halo-ease), height 460ms var(--halo-ease), border-radius 460ms var(--halo-ease), padding 460ms var(--halo-ease), box-shadow 300ms ease, background 250ms ease, transform 260ms var(--halo-ease);
+  overflow: hidden;
+  color: #ffffff;
+  cursor: pointer;
+  background: #000000;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 10px 26px rgba(0, 0, 0, 0.4);
   contain: layout paint;
+  will-change: width, height;
+  transition: width 380ms var(--halo-ease), height 380ms var(--halo-ease), border-radius 380ms var(--halo-ease);
 }
 
-.halo-root.reduced-motion .halo-pill,
-.halo-root.reduced-motion {
+.halo-root.reduced-motion,
+.halo-root.reduced-motion * {
   transition: none !important;
-}
-
-.halo-pill:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+  animation: none !important;
 }
 
 .halo-pill.state-idle {
-  width: 150px;
-  height: 28px;
-  padding: 0;
-  gap: 0;
-  border-radius: 0 0 16px 16px;
-  justify-content: center;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-}
-
-.halo-pill.state-idle .halo-compact-wrap {
-  justify-content: center;
-}
-
-.halo-pill.state-idle .halo-logo {
-  width: 16px;
-  height: 16px;
-  border-radius: 4px;
-  box-shadow: none;
-}
-
-.halo-pill.state-idle:hover {
-  width: 172px;
+  width: 132px;
+  height: 24px;
+  border-radius: 0 0 14px 14px;
 }
 
 .halo-pill.state-music {
+  width: 250px;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 0 0 18px 18px;
-  width: 260px;
-  height: 36px;
-  padding: 4px 10px;
-  gap: 8px;
 }
 
-.halo-pill.state-system {
-  border-radius: 0 0 18px 18px;
-  width: 210px;
-  height: 36px;
-  padding: 4px 10px;
-  gap: 8px;
-}
-
+.halo-pill.state-system,
 .halo-pill.state-notification {
-  border-radius: 0 0 18px 18px;
   width: 220px;
-  height: 36px;
-  padding: 4px 10px;
-  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 0 0 18px 18px;
 }
 
 .halo-pill.state-expanded {
   padding: 10px 14px 14px;
-  border-radius: 0 0 26px 26px;
+  border-radius: 0 0 28px 28px;
   cursor: default;
   flex-direction: column;
   justify-content: flex-start;
-  align-items: stretch;
-  gap: 0;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7);
+  align-items: center;
 }
 
 .halo-pill.state-expanded.tab-music {
@@ -126,7 +91,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .halo-logo img {
@@ -134,6 +98,15 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.halo-compact-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  animation: haloFade 220ms ease 60ms both;
 }
 
 .halo-compact-art {
@@ -209,11 +182,45 @@
   100% { transform: scaleY(1); }
 }
 
+.halo-exp-wrap {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: haloFade 240ms ease 110ms both;
+}
+
+.halo-pill.tab-music .halo-exp-wrap {
+  width: 392px;
+  height: 94px;
+}
+
+.halo-pill.tab-clipboard .halo-exp-wrap {
+  width: 492px;
+  height: 164px;
+}
+
+.halo-exp-wrap.leaving {
+  animation: haloFadeOut 120ms ease both;
+}
+
+@keyframes haloFade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes haloFadeOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 .halo-exp-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  height: 24px;
+  flex-shrink: 0;
 }
 
 .halo-exp-header-left {
@@ -248,7 +255,6 @@
   border-radius: 12px;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   background: rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
@@ -303,7 +309,6 @@
   height: 100%;
   background: #0a84ff;
   border-radius: 2px;
-  transition: none;
 }
 
 .halo-exp-controls {
@@ -324,7 +329,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
   padding: 0;
 }
 
@@ -338,12 +343,10 @@
   height: 32px;
   background: #0a84ff;
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.4);
 }
 
 .halo-exp-btn.play:hover {
   filter: brightness(1.1);
-  transform: scale(1.05);
 }
 
 .halo-system-bar {
@@ -358,85 +361,6 @@
   height: 100%;
   background: #0a84ff;
   border-radius: 2px;
-}
-
-.halo-pill.state-idle:active,
-.halo-pill.state-music:active,
-.halo-pill.state-system:active,
-.halo-pill.state-notification:active {
-  transform: scale(0.95);
-}
-
-.halo-compact-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  animation: haloCompactIn 320ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
-}
-
-.halo-exp-wrap {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 10px;
-  align-items: stretch;
-  transform-origin: 50% 0;
-  animation: haloExpIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
-}
-
-.halo-exp-wrap.leaving {
-  animation: haloExpOut 150ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-.halo-exp-wrap .halo-exp-header {
-  animation: haloRise 380ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
-}
-
-.halo-exp-wrap .halo-exp-art {
-  animation: haloArtIn 440ms cubic-bezier(0.22, 1.2, 0.36, 1) 160ms both;
-}
-
-.halo-exp-wrap .halo-exp-info {
-  animation: haloRise 400ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
-}
-
-.halo-exp-wrap .halo-exp-controls {
-  animation: haloRise 400ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
-}
-
-@keyframes haloCompactIn {
-  0% { opacity: 0; transform: scale(0.9); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes haloExpIn {
-  0% { opacity: 0; transform: scale(0.94); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes haloExpOut {
-  0% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.96); }
-}
-
-@keyframes haloRise {
-  0% { opacity: 0; transform: translateY(8px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes haloArtIn {
-  0% { opacity: 0; transform: scale(0.6); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-.halo-root.reduced-motion *,
-.halo-root.reduced-motion {
-  animation: none !important;
 }
 
 .halo-tabs {
@@ -474,8 +398,8 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  min-height: 0;
   flex: 1;
-  animation: haloRise 320ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
 }
 
 .halo-clip .clip-header {

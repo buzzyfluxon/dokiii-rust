@@ -654,29 +654,6 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
       </div>
 
       <div className="dokiii-card">
-        <span className="dokiii-card-title">Clipboard</span>
-
-        <div className="dokiii-row">
-          <div className="dokiii-row-label">
-            <span className="dokiii-row-name">Clipboard History</span>
-            <span className="dokiii-row-desc">
-              Keeps the last 25 things you copy, as text only, in memory, inside the Halo panel. Hover Halo and open the clipboard tab. Nothing is saved to disk or sent anywhere. It is cleared when you quit DOKIII or turn this off, and copies from password managers are skipped.
-            </span>
-          </div>
-          <div
-            className={`dokiii-toggle ${dock.clipboardHistory ? 'active' : ''}`}
-            onClick={() => {
-              const next = !dock.clipboardHistory;
-              updateConfig({ clipboardHistory: next });
-              window.electronAPI?.setClipboardHistory(next);
-            }}
-          >
-            <div className="dokiii-toggle-handle" />
-          </div>
-        </div>
-      </div>
-
-      <div className="dokiii-card">
         <span className="dokiii-card-title">Magnification Wave</span>
 
         <div className="dokiii-row">
@@ -769,6 +746,7 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
       enabled: true,
       displayMode: 'always',
       overWindows: false,
+      size: 100,
       reducedMotion: false,
       showMusic: true,
       showSystemEvents: true,
@@ -816,6 +794,24 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
                   >
                     Show When Active
                   </button>
+                </div>
+              </div>
+
+              <div className="dokiii-row">
+                <div className="dokiii-row-label">
+                  <span className="dokiii-row-name">Halo Size</span>
+                  <span className="dokiii-row-desc">{halo.size ?? 100}%</span>
+                </div>
+                <div className="dokiii-slider-group">
+                  <input
+                    type="range"
+                    min="70"
+                    max="150"
+                    step="5"
+                    className="dokiii-slider"
+                    value={halo.size ?? 100}
+                    onChange={(e) => updateConfig({ halo: { ...halo, size: Number(e.target.value) } })}
+                  />
                 </div>
               </div>
 
@@ -901,6 +897,29 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
             </>
           )}
         </div>
+
+      <div className="dokiii-card">
+        <span className="dokiii-card-title">Halo Clipboard</span>
+
+        <div className="dokiii-row">
+          <div className="dokiii-row-label">
+            <span className="dokiii-row-name">Clipboard History</span>
+            <span className="dokiii-row-desc">
+              Keeps the last 25 things you copy, as text only, in memory. Hover Halo and open its clipboard tab. Nothing is saved to disk or sent anywhere. It is cleared when you quit DOKIII or turn this off, and copies from password managers are skipped.
+            </span>
+          </div>
+          <div
+            className={`dokiii-toggle ${dock.clipboardHistory ? 'active' : ''}`}
+            onClick={() => {
+              const next = !dock.clipboardHistory;
+              updateConfig({ clipboardHistory: next });
+              window.electronAPI?.setClipboardHistory(next);
+            }}
+          >
+            <div className="dokiii-toggle-handle" />
+          </div>
+        </div>
+      </div>
       </div>
     );
   };
