@@ -1,6 +1,6 @@
 .halo-root {
   position: fixed;
-  top: 12px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
   z-index: 9995;
@@ -15,16 +15,17 @@
 .halo-root.hidden {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%) translateY(-18px) scale(0.92);
+  transform: translateX(-50%) translateY(-100%);
 }
 
 .halo-pill {
-  background: rgba(12, 12, 16, 0.88);
+  background: rgba(0, 0, 0, 0.96);
   backdrop-filter: blur(40px) saturate(190%);
   -webkit-backdrop-filter: blur(40px) saturate(190%);
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), inset 0 0.5px 0.5px rgba(255, 255, 255, 0.22);
-  border-radius: 20px;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-top: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border-radius: 0 0 20px 20px;
   color: #ffffff;
   cursor: pointer;
   display: flex;
@@ -42,18 +43,18 @@
 }
 
 .halo-pill:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.7), inset 0 0.5px 0.5px rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
 }
 
 .halo-pill.state-idle {
-  width: 64px;
-  height: 22px;
+  width: 150px;
+  height: 28px;
   padding: 0;
   gap: 0;
-  border-radius: 11px;
+  border-radius: 0 0 16px 16px;
   justify-content: center;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0.5px 0.5px rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
 .halo-pill.state-idle .halo-compact-wrap {
@@ -61,26 +62,26 @@
 }
 
 .halo-pill.state-idle .halo-logo {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 4px;
   box-shadow: none;
 }
 
 .halo-pill.state-idle:hover {
-  transform: scale(1.08);
+  width: 172px;
 }
 
 .halo-pill.state-music {
-  border-radius: 18px;
-  width: 240px;
+  border-radius: 0 0 18px 18px;
+  width: 260px;
   height: 36px;
   padding: 4px 10px;
   gap: 8px;
 }
 
 .halo-pill.state-system {
-  border-radius: 18px;
+  border-radius: 0 0 18px 18px;
   width: 210px;
   height: 36px;
   padding: 4px 10px;
@@ -88,7 +89,7 @@
 }
 
 .halo-pill.state-notification {
-  border-radius: 18px;
+  border-radius: 0 0 18px 18px;
   width: 220px;
   height: 36px;
   padding: 4px 10px;
@@ -96,16 +97,24 @@
 }
 
 .halo-pill.state-expanded {
-  width: 380px;
-  height: 116px;
-  padding: 12px 14px;
-  border-radius: 24px;
+  padding: 10px 14px 14px;
+  border-radius: 0 0 26px 26px;
   cursor: default;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: stretch;
   gap: 0;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75), inset 0 0.5px 0.5px rgba(255, 255, 255, 0.28);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7);
+}
+
+.halo-pill.state-expanded.tab-music {
+  width: 420px;
+  height: 118px;
+}
+
+.halo-pill.state-expanded.tab-clipboard {
+  width: 520px;
+  height: 188px;
 }
 
 .halo-logo {
@@ -351,7 +360,6 @@
   border-radius: 2px;
 }
 
-/* Apple style (Dynamic Island) open and close motion */
 .halo-pill.state-idle:active,
 .halo-pill.state-music:active,
 .halo-pill.state-system:active,
@@ -369,12 +377,13 @@
 }
 
 .halo-exp-wrap {
-  width: 352px;
-  height: 92px;
-  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 10px;
   align-items: stretch;
   transform-origin: 50% 0;
   animation: haloExpIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
@@ -428,4 +437,52 @@
 .halo-root.reduced-motion *,
 .halo-root.reduced-motion {
   animation: none !important;
+}
+
+.halo-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.halo-tab {
+  width: 28px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  padding: 0;
+}
+
+.halo-tab:hover {
+  color: #ffffff;
+}
+
+.halo-tab.on {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.halo-clip {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  animation: haloRise 320ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+}
+
+.halo-clip .clip-header {
+  margin-bottom: 8px;
+}
+
+.halo-clip .clip-card {
+  flex: 0 0 132px;
+  height: 84px;
 }

@@ -148,6 +148,7 @@ fn run(app: AppHandle) {
                 let edge = edge_of(monitor, cx, cy);
                 if edge != last_edge {
                     last_edge = edge;
+                    crate::debuglog::log(&format!("edge={} cursor={},{} monitor={:?}", edge, cx, cy, monitor));
                     let _ = app.emit_to("main", "dock:edge", edge);
                 }
             }

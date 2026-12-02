@@ -660,7 +660,7 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
           <div className="dokiii-row-label">
             <span className="dokiii-row-name">Clipboard History</span>
             <span className="dokiii-row-desc">
-              Keeps the last 25 things you copy, as text only, in memory next to Halo. Nothing is saved to disk or sent anywhere. It is cleared when you quit DOKIII or turn this off, and copies from password managers are skipped.
+              Keeps the last 25 things you copy, as text only, in memory, inside the Halo panel. Hover Halo and open the clipboard tab. Nothing is saved to disk or sent anywhere. It is cleared when you quit DOKIII or turn this off, and copies from password managers are skipped.
             </span>
           </div>
           <div

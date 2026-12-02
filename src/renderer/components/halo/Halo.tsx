@@ -12,6 +12,7 @@ import {
   IconPrevious,
   IconNext,
 } from '../Icons';
+import HaloClipboard, { ClipboardGlyph } from './HaloClipboard';
 import './halo.css';
 
 interface EphemeralEvent {
@@ -73,6 +74,10 @@ export const Halo: React.FC = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [renderExpanded, setRenderExpanded] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [tab, setTab] = useState<'music' | 'clipboard'>('music');
+  const clipboardOn = useConfigStore((s) => Boolean(s.dock.clipboardHistory));
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchFocused = useRef(false);
   const mediaInfo = useMediaStore((s) => s.mediaInfo);
   const controlMedia = useMediaStore((s) => s.controlMedia);
   const seekMedia = useMediaStore((s) => s.seekMedia);
@@ -246,26 +251,65 @@ export const Halo: React.FC = () => {
     };
   }, [isExpanded]);
 
-  if (!halo?.enabled) return null;
+  useEffect(
+    () => () => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    },
+    []
+  );
 
-  const hasMedia = Boolean(halo.showMusic && mediaInfo && (mediaInfo.title || mediaInfo.isPlaying));
+  useEffect(() => {
+    if (!isExpanded) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsExpanded(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isExpanded]);
+
+  const musicEnabled = Boolean(halo?.enabled);
+  if (!musicEnabled && !clipboardOn) return null;
+
+  const hasMedia = Boolean(musicEnabled && halo.showMusic && mediaInfo && (mediaInfo.title || mediaInfo.isPlaying));
   const hasActiveEvent = Boolean(ephemeralEvent || hasMedia);
 
-  const shouldHide = halo.displayMode === 'active' && !hasActiveEvent && !isExpanded;
+  const shouldHide =
+    musicEnabled && !clipboardOn && halo.displayMode === 'active' && !hasActiveEvent && !isExpanded;
+  const activeTab: 'music' | 'clipboard' = !clipboardOn ? 'music' : !musicEnabled ? 'clipboard' : tab;
+
+  const clearHoverTimer = () => {
+    if (hoverTimer.current) {
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  };
+
+  const expand = () => {
+    setTab(!clipboardOn || hasMedia ? 'music' : 'clipboard');
+    setIsExpanded(true);
+  };
 
   const handlePointerEnter = () => {
     window.electronAPI?.setIgnoreMouseEvents(false);
+    clearHoverTimer();
+    if (!isExpanded) hoverTimer.current = setTimeout(expand, 140);
   };
 
   const handlePointerLeave = () => {
-    if (!isExpanded) {
+    clearHoverTimer();
+    if (isExpanded) {
+      hoverTimer.current = setTimeout(() => {
+        if (!searchFocused.current) setIsExpanded(false);
+      }, 320);
+    } else {
       window.electronAPI?.setIgnoreMouseEvents(true, true);
     }
   };
 
   const handlePillClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsExpanded((prev) => !prev);
+    clearHoverTimer();
+    if (!isExpanded) expand();
   };
 
   const handleMediaControl = async (e: React.MouseEvent, action: 'play-pause' | 'next' | 'previous') => {
@@ -274,7 +318,7 @@ export const Halo: React.FC = () => {
   };
 
   const getPillStateClass = () => {
-    if (isExpanded) return 'state-expanded';
+    if (isExpanded) return `state-expanded tab-${activeTab}`;
     if (ephemeralEvent) {
       if (ephemeralEvent.type === 'volume' || ephemeralEvent.type === 'mute' || ephemeralEvent.type === 'battery') {
         return 'state-system';
@@ -350,6 +394,8 @@ export const Halo: React.FC = () => {
     const artist = mediaInfo?.artist || 'Ready to play';
     const isPlaying = Boolean(mediaInfo?.isPlaying);
 
+    const showTabs = musicEnabled && clipboardOn;
+
     return (
       <>
         <div className="halo-exp-header">
@@ -357,15 +403,46 @@ export const Halo: React.FC = () => {
             <div className="halo-logo">
               <img src={dokiiiLogo} alt="DOKIII" draggable={false} />
             </div>
-            <span className="halo-exp-header-title">
-              {ephemeralEvent ? ephemeralEvent.title : 'Now Playing'}
-            </span>
+            {showTabs ? (
+              <div className="halo-tabs">
+                <button
+                  className={`halo-tab${activeTab === 'music' ? ' on' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTab('music');
+                  }}
+                  title="Now Playing"
+                >
+                  <IconMusic size={13} />
+                </button>
+                <button
+                  className={`halo-tab${activeTab === 'clipboard' ? ' on' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTab('clipboard');
+                  }}
+                  title="Clipboard"
+                >
+                  <ClipboardGlyph size={13} />
+                </button>
+              </div>
+            ) : (
+              <span className="halo-exp-header-title">
+                {activeTab === 'clipboard' ? 'Clipboard' : ephemeralEvent ? ephemeralEvent.title : 'Now Playing'}
+              </span>
+            )}
           </div>
-          <span className="halo-exp-header-time">
-            <HaloTimeLabel />
-          </span>
+          <span className="halo-exp-header-time">{activeTab === 'music' ? <HaloTimeLabel /> : null}</span>
         </div>
 
+        {activeTab === 'clipboard' ? (
+          <HaloClipboard
+            onSearchFocus={(focused) => {
+              searchFocused.current = focused;
+            }}
+            onDone={() => setIsExpanded(false)}
+          />
+        ) : (
         <div className="halo-exp-body">
           <div className="halo-exp-art">
             {mediaInfo?.albumArt ? (
@@ -405,6 +482,7 @@ export const Halo: React.FC = () => {
             </button>
           </div>
         </div>
+        )}
       </>
     );
   };
@@ -412,7 +490,7 @@ export const Halo: React.FC = () => {
   return (
     <div
       ref={haloRef}
-      className={`halo-root${shouldHide ? ' hidden' : ''}${halo.reducedMotion ? ' reduced-motion' : ''}`}
+      className={`halo-root halo-notch${shouldHide ? ' hidden' : ''}${halo.reducedMotion ? ' reduced-motion' : ''}`}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >

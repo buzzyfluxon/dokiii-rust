@@ -10,7 +10,6 @@ import { DokiiiApp } from './components/DokiiiApp';
 import Halo from './components/halo/Halo';
 import SpotlightSearch, { SPOTLIGHT_ID } from './components/SpotlightSearch';
 import MusicAmbient from './components/ambient/MusicAmbient';
-import ClipboardStrip from './components/ClipboardStrip';
 import SnowLayer from './components/snow/SnowLayer';
 import WidgetSnowAnchors from './components/snow/WidgetSnowAnchors';
 import UpdateNotification from './components/updater/UpdateNotification';
@@ -187,7 +186,6 @@ const App: React.FC = () => {
         onClick={handleContainerClick}
       >
         {!isDokiiiAppOpen && (!hideOverlays || clipboardOn) && <Halo />}
-        {!isDokiiiAppOpen && <ClipboardStrip />}
         {!isDokiiiAppOpen && <WidgetSnowAnchors />}
         {!isDokiiiAppOpen && !hideOverlays && <MusicAmbient />}
         {!isDokiiiAppOpen && <Dock />}
