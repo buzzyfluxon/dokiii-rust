@@ -58,14 +58,6 @@ const HaloSeekBar: React.FC<{ seekMedia: (position: number) => void }> = ({ seek
 export const Halo: React.FC = () => {
   useRenderProfile('Halo');
   const dock = useConfigStore((s) => s.dock);
-  const overWindows = Boolean(dock.halo?.enabled && dock.halo?.overWindows);
-
-  useEffect(() => {
-    void window.electronAPI?.setHaloFront?.(overWindows);
-    return () => {
-      void window.electronAPI?.setHaloFront?.(false);
-    };
-  }, [overWindows]);
   const halo = dock.halo;
 
   const [isExpanded, setIsExpanded] = useState(false);

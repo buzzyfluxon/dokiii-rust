@@ -108,8 +108,8 @@ pub fn report_hit(window: tauri::WebviewWindow, state: State<AppState>, hit: boo
 #[tauri::command]
 pub fn set_modal_open(app: AppHandle, state: State<AppState>, open: bool) {
     state.modal.store(open, Ordering::Relaxed);
+    crate::taskbar::refresh_top(&app);
     if let Some(window) = app.get_webview_window("main") {
-        let _ = window.set_always_on_top(open || crate::snow::front() || crate::taskbar::wants_top());
         if open {
             let _ = window.show();
             let _ = window.set_focus();

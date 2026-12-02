@@ -284,6 +284,7 @@ export const DEFAULT_DOCK_CONFIG = {
     enabled: false,
     displayMode: 'always' as 'always' | 'active',
     overWindows: false,
+    showInFullscreen: false,
     size: 100,
     reducedMotion: false,
     showMusic: true,
@@ -323,6 +324,7 @@ export interface HaloConfig {
   enabled: boolean;
   displayMode: 'always' | 'active';
   overWindows?: boolean;
+  showInFullscreen?: boolean;
   size?: number;
   reducedMotion: boolean;
   showMusic: boolean;
@@ -335,6 +337,7 @@ export const DEFAULT_HALO_CONFIG: HaloConfig = {
   enabled: false,
   displayMode: 'always',
   overWindows: false,
+  showInFullscreen: false,
   size: 100,
   reducedMotion: false,
   showMusic: true,

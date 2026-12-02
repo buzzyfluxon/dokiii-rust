@@ -49,12 +49,25 @@ const App: React.FC = () => {
   const closeDokiiiApp = useConfigStore((s) => s.closeDokiiiApp);
   const closeOverlays = useConfigStore((s) => s.closeOverlays);
   const toggleDockHidden = useConfigStore((s) => s.toggleDockHidden);
-  const hideOverlays = useConfigStore((s) => Boolean(s.dock.replaceTaskbar) && !s.taskbarDesktopVisible);
-  const clipboardOn = useConfigStore((s) => Boolean(s.dock.clipboardHistory));
+  const haloEnabled = useConfigStore((s) => Boolean(s.dock.halo?.enabled));
+  const haloOver = useConfigStore((s) => Boolean(s.dock.halo?.enabled && s.dock.halo?.overWindows));
+  const haloFullscreenOk = useConfigStore((s) => Boolean(s.dock.halo?.showInFullscreen));
+  const haloFullscreenTop = useConfigStore(
+    (s) => Boolean(s.haloFullscreen && s.dock.halo?.enabled && s.dock.halo?.overWindows && s.dock.halo?.showInFullscreen)
+  );
+  const hideOverlays = useConfigStore(
+    (s) =>
+      (Boolean(s.dock.replaceTaskbar) && !s.taskbarDesktopVisible) ||
+      Boolean(s.haloFullscreen && s.dock.halo?.enabled && s.dock.halo?.overWindows && s.dock.halo?.showInFullscreen)
+  );
   const setUpdaterStatus = useUpdaterStore((s) => s.setUpdaterStatus);
   const hydrateUpdater = useUpdaterStore((s) => s.hydrate);
 
   const searchHotkey = useConfigStore((s) => s.dock.searchHotkey !== false);
+
+  useEffect(() => {
+    void window.electronAPI?.setHaloLayer?.(haloEnabled, haloOver, haloFullscreenOk);
+  }, [haloEnabled, haloOver, haloFullscreenOk]);
 
   const [activePopover, setActivePopover] = useState<string | null>(null);
   const activePopoverRef = React.useRef<string | null>(null);
@@ -132,6 +145,10 @@ const App: React.FC = () => {
       useConfigStore.getState().setDesktopVisible(state.desktopVisible);
     });
 
+    const removeHaloState = window.electronAPI?.onHaloState?.((state) => {
+      useConfigStore.setState({ haloFullscreen: state.fullscreen });
+    });
+
     hydrateUpdater();
     const removeUpdaterStatus = window.electronAPI?.onUpdaterStatus?.((status) => {
       setUpdaterStatus(status);
@@ -148,6 +165,7 @@ const App: React.FC = () => {
       removeConfigSynced?.();
       removeToggleDock?.();
       removeTaskbarState?.();
+      removeHaloState?.();
       removeDesktopState?.();
       removeUpdaterStatus?.();
     };
@@ -185,11 +203,11 @@ const App: React.FC = () => {
         style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}
         onClick={handleContainerClick}
       >
-        {!isDokiiiAppOpen && (!hideOverlays || clipboardOn) && <Halo />}
+        {!isDokiiiAppOpen && (haloOver || !hideOverlays) && <Halo />}
         {!isDokiiiAppOpen && <WidgetSnowAnchors />}
         {!isDokiiiAppOpen && !hideOverlays && <MusicAmbient />}
         {!isDokiiiAppOpen && <Dock />}
-        {!isDokiiiAppOpen && <SnowLayer />}
+        {!isDokiiiAppOpen && !haloFullscreenTop && <SnowLayer />}
         {!isDokiiiAppOpen && <SpotlightSearch />}
         {isWidgetLibraryOpen && <WidgetLibrary />}
         {isSettingsOpen && <Settings />}

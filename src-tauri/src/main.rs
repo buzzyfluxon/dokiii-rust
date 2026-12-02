@@ -11,6 +11,7 @@ mod photos;
 mod cursor;
 mod debuglog;
 mod display;
+mod halo_layer;
 mod filesystem;
 mod hotkey;
 mod icon;
@@ -108,7 +109,7 @@ fn main() {
             control_center::cc_toggle_maximize,
             control_center::cc_drag,
             snow::set_snow_front,
-            snow::set_halo_front,
+            halo_layer::set_halo_layer,
             widgets_window::widgets_set_hit,
             widgets_window::widgets_set_focusable,
             snow::clear_snow,

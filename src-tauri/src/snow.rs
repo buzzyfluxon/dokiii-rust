@@ -7,10 +7,9 @@ use tauri::{AppHandle, Emitter, Manager};
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 static GENERATION: AtomicU64 = AtomicU64::new(0);
 static FRONT: AtomicBool = AtomicBool::new(false);
-static HALO_FRONT: AtomicBool = AtomicBool::new(false);
 
 pub fn front() -> bool {
-    FRONT.load(Ordering::Relaxed) || HALO_FRONT.load(Ordering::Relaxed)
+    FRONT.load(Ordering::Relaxed)
 }
 
 #[derive(Serialize, Clone)]
@@ -287,23 +286,10 @@ pub fn set_snow_active(app: AppHandle, active: bool) {
         .spawn(move || run(app, generation));
 }
 
-fn apply_front(app: &AppHandle) {
-    let modal = app.state::<crate::state::AppState>().modal.load(Ordering::Relaxed);
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.set_always_on_top(front() || modal || crate::taskbar::wants_top());
-    }
-}
-
 #[tauri::command]
 pub fn set_snow_front(app: AppHandle, front: bool) {
     FRONT.store(front, Ordering::Relaxed);
-    apply_front(&app);
-}
-
-#[tauri::command]
-pub fn set_halo_front(app: AppHandle, front: bool) {
-    HALO_FRONT.store(front, Ordering::Relaxed);
-    apply_front(&app);
+    crate::taskbar::refresh_top(&app);
 }
 
 #[tauri::command]

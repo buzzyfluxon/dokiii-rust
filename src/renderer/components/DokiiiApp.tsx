@@ -746,6 +746,7 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
       enabled: true,
       displayMode: 'always',
       overWindows: false,
+      showInFullscreen: false,
       size: 100,
       reducedMotion: false,
       showMusic: true,
@@ -819,7 +820,7 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
                 <div className="dokiii-row-label">
                   <span className="dokiii-row-name">Show Over Windows</span>
                   <span className="dokiii-row-desc">
-                    Keep Halo above your open apps. When off, Halo only shows on the desktop. This also keeps the dock above windows while Halo is on.
+                    Keep Halo above your open apps. When off, Halo hides whenever a window covers the desktop. While on, the dock also stays above windows.
                   </span>
                 </div>
                 <div
@@ -829,6 +830,23 @@ export const DokiiiApp: React.FC<{ onClosed?: () => void }> = ({ onClosed }) => 
                   <div className="dokiii-toggle-handle" />
                 </div>
               </div>
+
+              {halo.overWindows && (
+                <div className="dokiii-row">
+                  <div className="dokiii-row-label">
+                    <span className="dokiii-row-name">Show In Full Screen</span>
+                    <span className="dokiii-row-desc">
+                      Also keep Halo above full-screen apps, such as F11 in a browser or full-screen video. The dock stays hidden there.
+                    </span>
+                  </div>
+                  <div
+                    className={`dokiii-toggle ${halo.showInFullscreen ? 'active' : ''}`}
+                    onClick={() => updateConfig({ halo: { ...halo, showInFullscreen: !halo.showInFullscreen } })}
+                  >
+                    <div className="dokiii-toggle-handle" />
+                  </div>
+                </div>
+              )}
 
               <div className="dokiii-row">
                 <div className="dokiii-row-label">

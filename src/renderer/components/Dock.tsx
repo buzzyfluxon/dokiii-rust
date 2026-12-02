@@ -58,6 +58,9 @@ const WIDGET_COMPONENTS: Record<string, React.FC> = {
 export const Dock: React.FC = () => {
   const { enabledWidgets, widgetOrder } = useWidgetStore();
   const taskbarFullscreen = useConfigStore((s) => s.taskbarFullscreen);
+  const haloFullscreenTop = useConfigStore(
+    (s) => Boolean(s.haloFullscreen && s.dock.halo?.enabled && s.dock.halo?.overWindows && s.dock.halo?.showInFullscreen)
+  );
   const desktopVisible = useConfigStore((s) => s.taskbarDesktopVisible);
   const {
     dock,
@@ -167,7 +170,7 @@ export const Dock: React.FC = () => {
   const smartHide = Boolean(dock.desktopOnly) && !dock.autoHide && !dock.showOnHover;
   const isAutoHideEnabled = dock.autoHide || dock.showOnHover || (smartHide && !desktopVisible);
   const isVisible = isHovered || activePopover !== null || appContextMenu !== null;
-  const shouldHide = dockHidden || (Boolean(dock.replaceTaskbar) && taskbarFullscreen);
+  const shouldHide = dockHidden || (Boolean(dock.replaceTaskbar) && taskbarFullscreen) || haloFullscreenTop;
   const slidAway = shouldHide || (isAutoHideEnabled && !isVisible);
   const [unmounted, setUnmounted] = useState(false);
 

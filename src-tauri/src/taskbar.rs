@@ -230,11 +230,23 @@ fn refit_later(app: &AppHandle) {
         });
 }
 
-fn apply_top(app: &AppHandle) {
+pub fn foreground_is_fullscreen() -> bool {
+    sys::foreground_fullscreen()
+}
+
+fn top_wanted(app: &AppHandle) -> bool {
     let modal = app.state::<AppState>().modal.load(Ordering::Relaxed);
+    modal || crate::snow::front() || wants_top() || crate::halo_layer::wants_top()
+}
+
+pub fn refresh_top(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
-        let _ = window.set_always_on_top(modal || crate::snow::front() || wants_top());
+        let _ = window.set_always_on_top(top_wanted(app));
     }
+}
+
+fn apply_top(app: &AppHandle) {
+    refresh_top(app);
     crate::cursor::resync();
 }
 
