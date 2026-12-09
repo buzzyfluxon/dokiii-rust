@@ -1,7 +1,5 @@
 import { create } from 'zustand';
 import type { MediaInfo } from '../types/widget';
-import { PROFILE, rc } from '../profile';
-import { getRefreshMultiplier } from '../hooks/usePerformance';
 
 interface MediaStoreState {
   mediaInfo: MediaInfo | null;
@@ -13,120 +11,75 @@ interface MediaStoreState {
 }
 
 export const useMediaStore = create<MediaStoreState>((set, get) => {
-  let isMounted = true;
-  let pollTimeout: NodeJS.Timeout | null = null;
-  let secondTimer: NodeJS.Timeout | null = null;
-  let pollingEnabled = true;
-  let tickEnabled = true;
-  let lastSignature = '';
+  let secondTimer: ReturnType<typeof setInterval> | null = null;
+  let started = false;
 
   const tickSecond = () => {
-    if (!tickEnabled) return;
     const { mediaInfo, position, duration } = get();
-    if (mediaInfo?.isPlaying) {
-      if (duration > 0 && position >= duration) {
-        return;
-      }
-      rc('media.set.fromTick');
-      set({ position: position + 1 });
+    if (!mediaInfo?.isPlaying) return;
+    if (duration > 0 && position >= duration) return;
+    set({ position: position + 1 });
+  };
+
+  const syncTimer = (playing: boolean) => {
+    if (playing && !secondTimer) {
+      secondTimer = setInterval(tickSecond, 1000);
+    } else if (!playing && secondTimer) {
+      clearInterval(secondTimer);
+      secondTimer = null;
     }
   };
 
-  const scheduleNextPoll = (intervalMs: number) => {
-    if (pollTimeout) clearTimeout(pollTimeout);
-    pollTimeout = setTimeout(() => {
-      fetchMediaInternal();
-    }, intervalMs);
+  const apply = (info: MediaInfo | null) => {
+    set((state) => {
+      let next = info;
+      if (info && !info.albumArt && state.mediaInfo?.albumArt && state.mediaInfo.artId === info.artId) {
+        next = { ...info, albumArt: state.mediaInfo.albumArt };
+      }
+      return {
+        mediaInfo: next,
+        position: info?.position !== undefined ? info.position : state.position,
+        duration: info?.duration !== undefined ? info.duration : state.duration,
+      };
+    });
+    syncTimer(Boolean(info?.isPlaying));
   };
 
-  const fetchMediaInternal = async () => {
+  const fetchOnce = async () => {
+    const api = window.electronAPI;
+    if (!api?.getMediaInfo) return;
     try {
-      if (!window.electronAPI?.getMediaInfo) {
-        scheduleNextPoll(400);
-        return;
-      }
-      if (!pollingEnabled) return;
-      rc('media.poll.requests');
-      const info = await Promise.race([
-        window.electronAPI.getMediaInfo(),
-        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('media timeout')), 6000)),
-      ]);
-      if (!isMounted) return;
-      const signature = info
-        ? `${info.title}|${info.artist}|${info.isPlaying}|${info.appName}|${info.albumArt ? info.albumArt.length : 0}`
-        : 'null';
-      const infoUnchanged = signature === lastSignature;
-      if (PROFILE) {
-        rc(infoUnchanged ? 'media.poll.payloadUnchanged' : 'media.poll.payloadChanged');
-        rc('media.poll.albumArtChars', info?.albumArt ? info.albumArt.length : 0);
-      }
-      lastSignature = signature;
-
-      if (info?.isPlaying) {
-        if (!secondTimer) {
-          secondTimer = setInterval(tickSecond, 1000);
-        }
-      } else {
-        if (secondTimer) {
-          clearInterval(secondTimer);
-          secondTimer = null;
-        }
-      }
-
-      rc('media.set.fromPoll');
-      set((state) => {
-        const nextPos = info?.position !== undefined ? info.position : state.position;
-        const nextDur = info?.duration !== undefined ? info.duration : state.duration;
-        return {
-          mediaInfo: infoUnchanged ? state.mediaInfo : info,
-          position: nextPos,
-          duration: nextDur,
-        };
-      });
-
-      const nextInterval = (info?.isPlaying ? 1500 : 3000) * getRefreshMultiplier();
-      scheduleNextPoll(nextInterval);
-    } catch {
-      scheduleNextPoll(3000);
-    }
+      apply(await api.getMediaInfo(get().mediaInfo?.artId));
+    } catch {}
   };
 
-  fetchMediaInternal();
+  const start = () => {
+    if (started) return;
+    const api = window.electronAPI;
+    if (!api?.getMediaInfo || !api.onMediaChanged) {
+      setTimeout(start, 400);
+      return;
+    }
+    started = true;
+    api.onMediaChanged(apply);
+    void fetchOnce();
+  };
 
-  if (PROFILE) {
-    (window as any).__profMedia = {
-      set: (polling: boolean, tick: boolean) => {
-        pollingEnabled = polling;
-        tickEnabled = tick;
-        if (pollTimeout) {
-          clearTimeout(pollTimeout);
-          pollTimeout = null;
-        }
-        if (polling) {
-          fetchMediaInternal();
-        }
-      },
-    };
-  }
+  start();
 
   return {
     mediaInfo: null,
     position: 0,
     duration: 0,
-    fetchMedia: async () => {
-      await fetchMediaInternal();
-    },
-    controlMedia: async (action: 'play-pause' | 'next' | 'previous') => {
+    fetchMedia: fetchOnce,
+    controlMedia: async (action) => {
       try {
         if (window.electronAPI?.mediaControl) {
           await window.electronAPI.mediaControl(action);
         }
       } catch {}
-      setTimeout(() => {
-        fetchMediaInternal();
-      }, 350);
     },
-    seekMedia: (pos: number) => {
+    seekMedia: (pos) => {
       set({ position: pos });
       try {
         if (window.electronAPI?.mediaSeek) {

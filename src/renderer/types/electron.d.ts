@@ -43,7 +43,8 @@ export interface ElectronAPI {
   openPath(filePath: string): Promise<void>;
   openUrl(url: string): Promise<void>;
   runCommand(command: string): Promise<string>;
-  getMediaInfo(): Promise<MediaInfo | null>;
+  getMediaInfo(knownArt?: number): Promise<MediaInfo | null>;
+  onMediaChanged(callback: (info: MediaInfo | null) => void): () => void;
   mediaControl(action: 'play-pause' | 'next' | 'previous'): Promise<void>;
   mediaSeek(seconds: number): Promise<void>;
   captureScreenshot(mode: 'full' | 'region' | 'window'): Promise<string | null>;

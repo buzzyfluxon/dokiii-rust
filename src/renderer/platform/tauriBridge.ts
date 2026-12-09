@@ -1,4 +1,5 @@
 import type { ElectronAPI, UpdaterStatus, WallpaperPalette } from '../types/electron';
+import type { MediaInfo } from '../types/widget';
 
 interface TauriGlobal {
   core: {
@@ -93,7 +94,8 @@ export function installTauriBridge(): boolean {
     openPath: (filePath) => call<void>('open_target', { target: filePath }),
     openUrl: (url) => call<void>('open_target', { target: url }),
     runCommand: (command) => call<string>('run_command', { command }),
-    getMediaInfo: () => call('get_media_info'),
+    getMediaInfo: (knownArt) => call('get_media_info', { knownArt: knownArt ?? null }),
+    onMediaChanged: (callback) => subscribe<MediaInfo | null>('media:changed', callback),
     mediaControl: (action) => call<void>('media_control', { action }),
     mediaSeek: (seconds) => call<void>('media_seek', { seconds }),
     captureScreenshot: (mode) => call<string>('capture_screenshot', { mode }),

@@ -28,6 +28,7 @@ export interface MediaInfo {
   artist: string;
   albumTitle?: string;
   albumArt?: string;
+  artId?: number;
   isPlaying: boolean;
   position?: number;
   duration?: number;

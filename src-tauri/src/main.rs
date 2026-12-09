@@ -161,6 +161,7 @@ fn main() {
                 .unwrap_or(true);
                 hotkey::start(handle.clone(), enabled);
             }
+            media::start(handle.clone());
             cursor::start(handle);
             Ok(())
         })
