@@ -135,9 +135,10 @@ mod winrt {
         Timeline,
     }
 
+    static GENERATION: AtomicU64 = AtomicU64::new(0);
+
     struct Bound {
         session: Session,
-        tokens: [Option<i64>; 3],
     }
 
     fn init() {
@@ -279,43 +280,33 @@ mod winrt {
     }
 
     fn bind(session: Session, tx: &Sender<Msg>) -> Bound {
-        let on_props = tx.clone();
-        let props_token = session
-            .MediaPropertiesChanged(&TypedEventHandler::new(move |_, _| {
-                let _ = on_props.send(Msg::Refresh);
-                Ok(())
-            }))
-            .ok();
-        let on_playback = tx.clone();
-        let playback_token = session
-            .PlaybackInfoChanged(&TypedEventHandler::new(move |_, _| {
-                let _ = on_playback.send(Msg::Refresh);
-                Ok(())
-            }))
-            .ok();
-        let on_timeline = tx.clone();
-        let timeline_token = session
-            .TimelinePropertiesChanged(&TypedEventHandler::new(move |_, _| {
-                let _ = on_timeline.send(Msg::Timeline);
-                Ok(())
-            }))
-            .ok();
-        Bound {
-            session,
-            tokens: [props_token, playback_token, timeline_token],
-        }
-    }
+        let generation = GENERATION.load(Ordering::SeqCst);
 
-    fn unbind(bound: Bound) {
-        if let Some(token) = bound.tokens[0] {
-            let _ = bound.session.RemoveMediaPropertiesChanged(token);
-        }
-        if let Some(token) = bound.tokens[1] {
-            let _ = bound.session.RemovePlaybackInfoChanged(token);
-        }
-        if let Some(token) = bound.tokens[2] {
-            let _ = bound.session.RemoveTimelinePropertiesChanged(token);
-        }
+        let on_props = tx.clone();
+        let _ = session.MediaPropertiesChanged(&TypedEventHandler::new(move |_, _| {
+            if GENERATION.load(Ordering::SeqCst) == generation {
+                let _ = on_props.send(Msg::Refresh);
+            }
+            Ok(())
+        }));
+
+        let on_playback = tx.clone();
+        let _ = session.PlaybackInfoChanged(&TypedEventHandler::new(move |_, _| {
+            if GENERATION.load(Ordering::SeqCst) == generation {
+                let _ = on_playback.send(Msg::Refresh);
+            }
+            Ok(())
+        }));
+
+        let on_timeline = tx.clone();
+        let _ = session.TimelinePropertiesChanged(&TypedEventHandler::new(move |_, _| {
+            if GENERATION.load(Ordering::SeqCst) == generation {
+                let _ = on_timeline.send(Msg::Timeline);
+            }
+            Ok(())
+        }));
+
+        Bound { session }
     }
 
     fn snapshot() -> Option<MediaInfo> {
@@ -379,9 +370,7 @@ mod winrt {
             }
 
             if rebind {
-                if let Some(old) = bound.take() {
-                    unbind(old);
-                }
+                GENERATION.fetch_add(1, Ordering::SeqCst);
                 bound = pick(&manager).map(|session| bind(session, &tx));
             }
 
