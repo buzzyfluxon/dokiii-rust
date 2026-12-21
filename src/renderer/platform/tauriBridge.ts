@@ -186,7 +186,9 @@ export function installTauriBridge(): boolean {
       });
   };
   refreshDebug();
-  setInterval(refreshDebug, 5000);
+  if (import.meta.env.DEV) {
+    setInterval(refreshDebug, 5000);
+  }
 
   const describeHit = (x: number, y: number) => {
     const parts = document

@@ -235,6 +235,7 @@ fn create(app: &AppHandle) {
         .always_on_top(false)
         .focused(false)
         .disable_drag_drop_handler()
+        .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate --disable-background-networking --disable-component-update --disable-default-apps --disable-sync")
         .visible(false)
         .build()
     {

@@ -69,6 +69,7 @@ fn build(app: &AppHandle) -> Result<WebviewWindow, String> {
         )
         .shadow(true)
         .resizable(true)
+        .additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate --disable-background-networking --disable-component-update --disable-default-apps --disable-sync")
         .visible(false)
         .build()
         .map_err(|e| e.to_string())

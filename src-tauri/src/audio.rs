@@ -115,11 +115,9 @@ pub fn start_watcher(app: tauri::AppHandle) {
     std::thread::spawn(move || {
         let mut ep = endpoint().ok();
         let mut last: Option<AudioState> = None;
-        let mut ticks: u32 = 0;
         loop {
-            std::thread::sleep(Duration::from_millis(70));
-            ticks = ticks.wrapping_add(1);
-            if ticks % 100 == 0 || ep.is_none() {
+            std::thread::sleep(Duration::from_millis(250));
+            if ep.is_none() {
                 ep = endpoint().ok();
             }
             let Some(endpoint) = ep.as_ref() else {
