@@ -186,7 +186,7 @@ export function installTauriBridge(): boolean {
       });
   };
   refreshDebug();
-  if (import.meta.env.DEV) {
+  if ((import.meta as { env?: { DEV?: boolean } }).env?.DEV) {
     setInterval(refreshDebug, 5000);
   }
 
